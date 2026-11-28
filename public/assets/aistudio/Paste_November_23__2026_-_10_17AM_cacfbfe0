@@ -1,0 +1,1777 @@
+# MASTER BUILD PROMPT — ACADEMYOS
+## Multi-Tenant Academy Management SaaS Platform
+
+Act as a senior SaaS product architect, senior full-stack engineer, database architect, UI/UX designer, security engineer, and QA engineer.
+
+I want you to build a complete, production-minded, multi-tenant Academy Management Software named **AcademyOS**.
+
+This is not a simple dashboard template, not a static UI, and not a demo made with fake buttons. Build a real, functional, database-driven software with clean architecture, a professional interface, reliable data handling, and a structure that can eventually be sold to multiple academies, online teaching institutes, Quran academies, tuition centers, and education businesses.
+
+The product must be easy for a non-technical academy administrator to use.
+
+The most important priorities are:
+
+1. Data safety and data integrity.
+2. A genuinely functional system.
+3. Simple and clean user experience.
+4. Multi-tenant architecture.
+5. Strong customization and branding.
+6. No unnecessary complexity.
+7. Future integration with external websites.
+8. Scalable architecture for a commercial SaaS business.
+
+---
+
+# 1. PRODUCT VISION
+
+Create one centralized Academy Management Software that I can sell to multiple independent academy owners.
+
+Every academy will have its own account, its own admin panel, its own students, teachers, courses, batches, admissions, attendance, fee records, reports, branding, and settings.
+
+The software must behave as if every academy has its own private software installation, while technically running on one centralized SaaS platform.
+
+For example:
+
+- Academy A uses AcademyOS.
+- Academy B uses AcademyOS.
+- Academy C uses AcademyOS.
+
+All three academies may use the same software, but:
+
+- Academy A must never see Academy B's data.
+- Academy B must never see Academy C's data.
+- Every academy has its own logo.
+- Every academy has its own name.
+- Every academy can select its own interface theme.
+- Every academy has its own settings.
+- Every academy has its own students, teachers, finances, and records.
+- Changing one tenant's configuration must never affect another tenant.
+
+Build the application as a multi-tenant SaaS product from the beginning. Do not build a single-academy system and attempt to add multi-tenancy later.
+
+---
+
+# 2. APPLICATION SCOPE — ADMINISTRATIVE SOFTWARE ONLY
+
+The initial product is an ADMIN-ONLY MANAGEMENT PORTAL.
+
+Do not build a complete public academy website.
+
+Do not include public landing pages, public course catalogs, public student dashboards, teacher portals, parent portals, or student login portals in this initial version.
+
+The application is designed for academy owners, managers, and administrative staff to manage their operations from one secure dashboard.
+
+However, prepare the architecture so that in the future an academy can connect its own website to this software.
+
+The future website integration should support:
+
+- Online admission applications.
+- Contact and inquiry forms.
+- Trial class requests.
+- Course inquiries.
+- Lead capture.
+- Automatic application creation.
+- Application notifications.
+- API-based website integration.
+- Potential WordPress integration.
+- Custom domain integration.
+
+Do not build these external websites now. Only build the internal management portal and prepare a secure integration architecture for future development.
+
+---
+
+# 3. MULTI-TENANT ARCHITECTURE
+
+Create a proper tenant-based architecture.
+
+Each academy must have a unique tenant ID.
+
+All academy-specific records must be connected to the tenant ID, including:
+
+- Students.
+- Teachers.
+- Courses.
+- Classes.
+- Batches.
+- Admissions.
+- Attendance.
+- Fee records.
+- Expenses.
+- Payments.
+- Timetables.
+- Notices.
+- Reports.
+- Settings.
+- Branding.
+- Documents.
+- Integration records.
+
+## Tenant isolation requirements
+
+Implement strict data isolation.
+
+Every authenticated request must be scoped to the correct tenant.
+
+Never rely only on frontend filtering.
+
+Tenant authorization must be enforced on the backend and at the database level wherever supported.
+
+A tenant must never be able to access another tenant's data by changing a URL, record ID, API request, or browser request.
+
+Use secure database policies, such as Row Level Security, if using Supabase.
+
+Do not expose secret keys or privileged database credentials in frontend code.
+
+Use secure server-side functions for privileged operations.
+
+Every tenant must have its own:
+
+- Academy name.
+- Logo.
+- Contact information.
+- Email.
+- Phone number.
+- Address.
+- Website.
+- Currency.
+- Timezone.
+- Academic settings.
+- Theme settings.
+- Subscription status.
+- Unique tenant identifier.
+
+Prepare the system for future custom domain mapping, such as:
+
+- academy1.myacademysoftware.com
+- academy2.myacademysoftware.com
+- admin.academyexample.com
+
+Do not implement domain purchasing. Domain mapping should be designed as a future-ready feature.
+
+---
+
+# 4. TWO LEVELS OF ADMINISTRATION
+
+Build the system with two clearly separated administrative levels.
+
+## A. SaaS Platform Super Admin
+
+This is my administration panel as the software owner.
+
+It must be separate from the individual academy's admin dashboard.
+
+The super admin can:
+
+- Create new academy tenants.
+- Register an academy.
+- Activate or deactivate an academy.
+- Suspend an academy.
+- View the list of registered academies.
+- View tenant registration dates.
+- View tenant status.
+- Assign subscription plans.
+- Set subscription expiry dates.
+- View basic tenant usage statistics.
+- Manage tenant support information.
+- View system-wide activity logs.
+- Manage platform settings.
+- View subscription status.
+- Create or disable tenant administrator accounts.
+
+The super admin should not casually edit academy financial records or student records.
+
+If support access to a tenant is ever implemented, it must require explicit authorization, be limited, and be logged.
+
+## B. Academy Admin
+
+Each academy administrator has access only to their own academy.
+
+The academy admin can:
+
+- Manage students.
+- Manage admissions.
+- Manage teachers.
+- Manage courses.
+- Manage classes and batches.
+- Manage attendance.
+- Manage fees.
+- Manage payments.
+- Manage expenses.
+- Manage schedules.
+- Manage announcements.
+- View reports.
+- Customize academy branding.
+- Configure academy settings.
+
+Do not display platform super-admin features inside the academy admin dashboard.
+
+Do not mix the two administrative experiences.
+
+---
+
+# 5. TECHNOLOGY STACK
+
+Use a modern, maintainable, secure, production-oriented technology stack.
+
+Preferred stack:
+
+- Frontend: React + TypeScript.
+- Build system: Vite.
+- UI: Tailwind CSS.
+- Components: Reusable accessible components.
+- Icons: Lucide.
+- Backend: Supabase.
+- Database: PostgreSQL.
+- Authentication: Supabase Auth.
+- Authorization: Role-based permissions + tenant isolation.
+- Database security: Row Level Security.
+- Server-side functionality: Supabase Edge Functions or secure server functions when required.
+- Charts: Lightweight chart library.
+- Forms: Strong validation.
+- Date/time handling: Timezone-aware.
+- Responsive layout: Desktop, tablet, mobile.
+
+If the environment requires an alternative, select the closest secure and maintainable equivalent.
+
+Do not hardcode the application around temporary mock data.
+
+Use migrations or a repeatable database setup process.
+
+Maintain clean folder structure and separate:
+
+- UI components.
+- Pages.
+- Layouts.
+- Hooks.
+- Services.
+- Database functions.
+- Types.
+- Validation.
+- Authentication.
+- Tenant logic.
+- Configuration.
+
+---
+
+# 6. DESIGN AND USER EXPERIENCE
+
+The design must feel like a premium modern SaaS application.
+
+The interface should be:
+
+- Clean.
+- Minimal.
+- Professional.
+- Calm.
+- Modern.
+- Easy to navigate.
+- Fast.
+- Consistent.
+- Non-confusing.
+
+Do not create an overcrowded dashboard.
+
+Avoid excessive cards, gradients, animations, decorative icons, giant headings, excessive colors, or unnecessary charts.
+
+Use a clear information hierarchy.
+
+## Layout
+
+Create:
+
+- Collapsible left sidebar.
+- Top navigation bar.
+- Main content area.
+- Search.
+- Notifications area.
+- Profile menu.
+- Academy identity.
+- Breadcrumbs where appropriate.
+- Responsive mobile sidebar/drawer.
+
+## Sidebar navigation
+
+Use the following main navigation:
+
+1. Dashboard
+2. Admissions
+3. Students
+4. Teachers
+5. Courses
+6. Classes & Batches
+7. Attendance
+8. Fees & Payments
+9. Expenses
+10. Timetable
+11. Notices
+12. Reports
+13. Settings
+
+Keep navigation short, understandable, and consistent.
+
+Do not add multiple nested menus unless absolutely necessary.
+
+## Dashboard design
+
+Use a compact dashboard with useful information:
+
+- Total active students.
+- Active teachers.
+- Active courses.
+- Today's classes.
+- Pending admission applications.
+- Monthly fee collection.
+- Outstanding fees.
+- Recent admissions.
+- Recent payments.
+- Upcoming classes.
+
+Display only the information that is genuinely useful.
+
+Avoid making the dashboard a wall of graphs.
+
+Use charts only where they help the user understand trends.
+
+---
+
+# 7. DATA INTEGRITY — CRITICAL REQUIREMENT
+
+The previous software had problems with data changing unexpectedly.
+
+AcademyOS must be designed to prevent accidental, automatic, or unexplained changes.
+
+This requirement is more important than visual appearance.
+
+## Strict data rules
+
+1. Never modify user data automatically without a clear, authorized reason.
+2. Never overwrite saved data when opening a page.
+3. Never regenerate IDs or replace existing records during refresh.
+4. Never reset records because a user navigates between screens.
+5. Never use random data to replace actual records.
+6. Never run automatic destructive cleanup.
+7. Never silently delete records.
+8. Never automatically change a student's fee, enrollment status, or attendance.
+9. Never automatically modify historical payment records.
+10. Never update records merely because the frontend rerenders.
+11. Do not save partially completed forms automatically unless the user explicitly enables autosave.
+12. Never overwrite saved settings with default values on application reload.
+13. Do not use mock data in production mode.
+14. Do not silently ignore database errors.
+15. Never report a save as successful before the backend confirms it.
+
+## Save behavior
+
+Use explicit save actions.
+
+For forms, provide:
+
+- Save.
+- Cancel.
+- Discard changes confirmation where appropriate.
+- Validation.
+- Loading state.
+- Success notification.
+- Error notification.
+
+If a user changes information and navigates away without saving, show a confirmation:
+
+"Your changes have not been saved. Do you want to discard them?"
+
+## Data protection
+
+Use:
+
+- Stable UUIDs.
+- Foreign keys.
+- Database constraints.
+- Transactions where needed.
+- Validations.
+- Duplicate prevention.
+- Audit history.
+- Soft deletion where appropriate.
+- Backup-ready architecture.
+
+Avoid destructive database operations during normal use.
+
+Deleting a student must not delete their historical payments, fee records, attendance, or academic history.
+
+Use archive/deactivate actions for records that should no longer appear in active lists.
+
+---
+
+# 8. AUDIT LOG AND CHANGE HISTORY
+
+Build a basic audit log.
+
+Track important changes, including:
+
+- Student created.
+- Student updated.
+- Student archived.
+- Admission status changed.
+- Fee amount changed.
+- Payment recorded.
+- Payment edited.
+- Attendance updated.
+- Teacher updated.
+- Course updated.
+- Academy settings changed.
+- User created.
+- User permissions changed.
+
+Whenever practical, store:
+
+- Record type.
+- Record ID.
+- Tenant ID.
+- Action.
+- Timestamp.
+- User who performed the action.
+- Previous values for important changes.
+- New values for important changes.
+
+The audit log must be read-only to regular academy administrators.
+
+Provide an accessible Activity History page inside the academy administration area.
+
+---
+
+# 9. DASHBOARD
+
+Create a useful dashboard for the academy admin.
+
+## Summary cards
+
+- Total Students.
+- Active Students.
+- Active Teachers.
+- Active Courses.
+- Pending Admissions.
+- Today's Classes.
+- Fees Collected This Month.
+- Outstanding Fees.
+
+## Dashboard sections
+
+- Recent admissions.
+- Recent payment activity.
+- Today's timetable.
+- Upcoming classes.
+- Fee collection overview.
+- Student enrollment overview.
+- Important notices.
+
+All dashboard data must be based on actual database records.
+
+Do not show fake numbers or fake activities.
+
+If the academy has no records, show a helpful empty state such as:
+
+"No student records yet. Add your first student to get started."
+
+---
+
+# 10. ADMISSIONS MANAGEMENT
+
+Create a complete but simple admission management module.
+
+This module will also become the main entry point for future website integration.
+
+## Admission fields
+
+- Application ID.
+- Applicant name.
+- Guardian name.
+- Phone number.
+- Email.
+- Age or date of birth.
+- Gender (optional).
+- Course interested in.
+- Preferred class timing.
+- Learning preference.
+- Message or notes.
+- Source.
+- Application date.
+- Status.
+- Assigned staff member.
+- Follow-up date.
+- Internal remarks.
+
+## Admission statuses
+
+- New.
+- Contacted.
+- Follow-up.
+- Trial Scheduled.
+- Trial Completed.
+- Approved.
+- Enrolled.
+- Rejected.
+- Cancelled.
+
+Allow administrators to change status manually.
+
+Do not change status automatically without a specific rule and clear user authorization.
+
+## Admission features
+
+- Admission list.
+- Search.
+- Filters.
+- Status filters.
+- Date filters.
+- View details.
+- Edit details.
+- Add internal notes.
+- Follow-up reminder date.
+- Status history.
+- Approve application.
+- Reject application.
+- Convert approved application into student record.
+
+When converting an application to a student, preserve the original admission record.
+
+Do not create duplicate student records if the application is processed twice.
+
+## Website integration preparation
+
+Prepare a secure API endpoint or server-side integration mechanism for future websites.
+
+Future websites should be able to send:
+
+- Applicant name.
+- Phone.
+- Email.
+- Course.
+- Message.
+- Source.
+- Preferred schedule.
+
+The API should create an admission record within the correct tenant.
+
+Use tenant-specific integration credentials.
+
+Do not expose private API keys in public frontend JavaScript.
+
+Prepare:
+
+- Integration settings page.
+- API key creation/revocation.
+- Integration status.
+- Website source label.
+- Webhook/API architecture.
+- Rate limiting design.
+- Request validation.
+- Spam prevention.
+- Integration activity log.
+
+Do not build the public admission form now.
+
+---
+
+# 11. STUDENT MANAGEMENT
+
+Create a professional student management module.
+
+## Student information
+
+- Student ID.
+- Full name.
+- Profile photo (optional).
+- Guardian name.
+- Primary phone.
+- Alternate phone.
+- Email.
+- Date of birth (optional).
+- Address (optional).
+- Enrollment date.
+- Course.
+- Class or batch.
+- Teacher.
+- Student status.
+- Fee plan.
+- Monthly fee.
+- Discount.
+- Notes.
+
+## Student status
+
+- Active.
+- On Hold.
+- Completed.
+- Withdrawn.
+- Archived.
+
+## Student management functions
+
+- Create student.
+- View student profile.
+- Edit student.
+- Archive student.
+- Search.
+- Filter.
+- Export list.
+- Assign course.
+- Assign batch.
+- Assign teacher.
+- View attendance history.
+- View payment history.
+- View outstanding fees.
+- View admission history.
+- Add internal notes.
+
+## Student profile
+
+Create a clean student profile page with tabs:
+
+- Overview.
+- Academic Information.
+- Attendance.
+- Fees.
+- Payments.
+- History.
+- Notes.
+
+Do not overload the student profile with unnecessary fields.
+
+---
+
+# 12. TEACHER MANAGEMENT
+
+Create a simple teacher management module.
+
+## Fields
+
+- Teacher ID.
+- Full name.
+- Profile image.
+- Phone.
+- Email.
+- Address (optional).
+- Joining date.
+- Subjects.
+- Courses.
+- Assigned classes.
+- Availability.
+- Status.
+- Salary or payment arrangement (optional).
+- Notes.
+
+## Features
+
+- Add teacher.
+- Edit teacher.
+- View teacher profile.
+- Assign classes.
+- Assign courses.
+- View timetable.
+- View attendance.
+- Archive teacher.
+- Search.
+- Filter by status.
+
+Do not automatically modify teacher assignments.
+
+---
+
+# 13. COURSE MANAGEMENT
+
+Create a course management system suitable for:
+
+- Online Quran academies.
+- English language academies.
+- Tuition centers.
+- Online education.
+- Professional training institutes.
+
+## Course fields
+
+- Course name.
+- Course code.
+- Description.
+- Category.
+- Duration.
+- Total sessions (optional).
+- Course fee.
+- Fee type.
+- Status.
+- Assigned teacher (optional).
+- Notes.
+
+## Fee types
+
+- Monthly.
+- One-time.
+- Per course.
+- Custom.
+
+Allow academies to create their own courses.
+
+Do not restrict the system to Quran courses or a single educational category.
+
+---
+
+# 14. CLASSES AND BATCHES
+
+Create a simple classes/batches module.
+
+Each class or batch should have:
+
+- Batch name.
+- Course.
+- Teacher.
+- Students.
+- Start date.
+- End date (optional).
+- Days of week.
+- Start time.
+- End time.
+- Capacity (optional).
+- Status.
+- Notes.
+
+Features:
+
+- Create batch.
+- Edit batch.
+- Assign teacher.
+- Enroll students.
+- Remove or transfer students.
+- View student list.
+- View class schedule.
+- Archive batch.
+
+Prevent conflicting schedules when a teacher or batch is already scheduled, and display a clear warning before the user confirms a conflicting assignment.
+
+Do not silently alter existing schedules.
+
+---
+
+# 15. ATTENDANCE MANAGEMENT
+
+Create a fast attendance interface.
+
+Attendance statuses:
+
+- Present.
+- Absent.
+- Late.
+- Excused.
+
+## Attendance features
+
+- Select date.
+- Select class or batch.
+- Display students.
+- Mark attendance.
+- Save attendance.
+- Edit attendance with authorization.
+- View attendance history.
+- Attendance percentage.
+- Student attendance report.
+- Batch attendance report.
+
+Use a quick marking interface.
+
+Allow:
+
+- Mark all present.
+- Change individual attendance.
+- Save changes.
+
+Attendance must not be automatically created or altered without a clear action.
+
+If attendance for the selected date already exists, load the existing saved records instead of creating duplicate records.
+
+Editing historical attendance should create an audit record.
+
+---
+
+# 16. FEES AND PAYMENTS
+
+Build a reliable fee management module.
+
+## Fee management
+
+- Student.
+- Course.
+- Fee amount.
+- Fee frequency.
+- Due date.
+- Discount.
+- Late fee (optional and disabled by default).
+- Fee status.
+- Notes.
+
+## Payment recording
+
+- Student.
+- Payment amount.
+- Payment date.
+- Payment method.
+- Receipt number.
+- Fee period.
+- Reference number (optional).
+- Notes.
+- Recorded by.
+
+## Payment methods
+
+- Cash.
+- Bank transfer.
+- Mobile wallet.
+- Other.
+
+## Payment statuses
+
+- Paid.
+- Partial.
+- Unpaid.
+- Overdue.
+
+## Features
+
+- Record payment.
+- View payment history.
+- Generate receipt.
+- Print receipt.
+- Download receipt.
+- View student outstanding balance.
+- View total collected.
+- View monthly collections.
+- View overdue fees.
+- Search transactions.
+- Filter by date.
+- Filter by student.
+- Filter by payment method.
+
+## Important financial rules
+
+- Never automatically delete payments.
+- Never silently modify payment amounts.
+- Payment corrections must be authorized and logged.
+- Prefer void/reversal/correction records over deleting historical transactions.
+- Maintain a complete transaction history.
+- Do not confuse fee assigned with actual payment collected.
+- Use correct calculations for partial payments and outstanding balance.
+- Ensure currency precision.
+- Prevent duplicate payment submissions.
+
+The financial records must be dependable.
+
+---
+
+# 17. EXPENSE MANAGEMENT
+
+Create a basic expense module.
+
+Fields:
+
+- Expense title.
+- Category.
+- Amount.
+- Date.
+- Payment method.
+- Description.
+- Reference.
+- Created by.
+
+Suggested categories:
+
+- Salaries.
+- Rent.
+- Internet.
+- Marketing.
+- Utilities.
+- Software.
+- Teaching materials.
+- Other.
+
+Features:
+
+- Add expense.
+- Edit expense.
+- Archive or void expense with appropriate authorization.
+- View expenses.
+- Search.
+- Date filtering.
+- Category filtering.
+- Monthly expense totals.
+
+Do not automatically create or modify expenses.
+
+---
+
+# 18. TIMETABLE AND SCHEDULE
+
+Create a simple timetable.
+
+Display:
+
+- Weekly schedule.
+- Day.
+- Start time.
+- End time.
+- Course.
+- Batch.
+- Teacher.
+- Class status.
+
+Allow administrators to:
+
+- Create a class schedule.
+- Edit a schedule.
+- Assign teachers.
+- Assign batches.
+- View daily schedule.
+- View weekly schedule.
+
+Prevent or warn about schedule conflicts.
+
+Use the academy timezone.
+
+---
+
+# 19. NOTICES AND ANNOUNCEMENTS
+
+Create a basic notices module.
+
+Fields:
+
+- Title.
+- Message.
+- Created date.
+- Expiry date (optional).
+- Priority.
+- Status.
+
+Priorities:
+
+- Normal.
+- Important.
+- Urgent.
+
+Notices are for internal academy administration initially.
+
+Do not build complex messaging or chat systems.
+
+---
+
+# 20. REPORTS
+
+Create a practical reporting section.
+
+Reports should include:
+
+## Student reports
+
+- All students.
+- Active students.
+- Archived students.
+- Course-wise students.
+- Batch-wise students.
+- Enrollment date report.
+
+## Admissions reports
+
+- New admissions.
+- Pending applications.
+- Approved applications.
+- Rejected applications.
+- Admissions by date.
+- Admissions by course.
+- Admission conversion summary.
+
+## Attendance reports
+
+- Daily attendance.
+- Monthly attendance.
+- Student attendance.
+- Batch attendance.
+- Attendance percentage.
+
+## Financial reports
+
+- Fee collection.
+- Outstanding fees.
+- Partial payments.
+- Monthly revenue.
+- Expenses.
+- Financial summary.
+
+Filters:
+
+- Date range.
+- Course.
+- Batch.
+- Student.
+- Status.
+
+Allow export to CSV.
+
+Prepare the architecture for PDF export where useful.
+
+Ensure exported records respect tenant permissions.
+
+---
+
+# 21. SETTINGS — BRANDING AND CUSTOMIZATION
+
+Settings are a major feature.
+
+Every academy must be able to customize its own admin software appearance without affecting other academies.
+
+Create a dedicated settings area with organized sections instead of one overwhelming page.
+
+## A. Academy Profile
+
+Fields:
+
+- Academy name.
+- Short name.
+- Logo.
+- Contact email.
+- Phone.
+- WhatsApp number (optional).
+- Address.
+- Website URL.
+- About text (optional).
+- Currency.
+- Timezone.
+- Date format.
+
+## B. Branding
+
+Allow the academy admin to:
+
+- Upload their own logo.
+- Replace logo.
+- Remove logo.
+- Upload favicon.
+- Set academy display name.
+- Customize login branding.
+- Customize sidebar identity.
+- Choose accent color.
+- Choose primary color.
+- Choose secondary color.
+- Choose neutral background.
+- Preview changes before saving.
+
+Logo requirements:
+
+- Accept common image formats.
+- Validate file size.
+- Preview uploaded image.
+- Keep a reasonable aspect ratio.
+- Support light and dark backgrounds.
+- Provide optional light and dark logo variants.
+- Avoid stretching logos.
+- Allow cropping or fit selection if supported.
+
+## C. Themes
+
+Create a theme system.
+
+Provide predefined themes such as:
+
+- Ocean Blue.
+- Emerald.
+- Violet.
+- Slate.
+- Warm Sand.
+
+Allow a custom theme.
+
+Theme options:
+
+- Primary color.
+- Accent color.
+- Sidebar appearance.
+- Light mode.
+- Dark mode.
+- System mode.
+
+The admin should be able to preview the theme before applying it.
+
+Theme changes must be tenant-specific.
+
+Do not allow one academy's theme to change another academy's interface.
+
+Use CSS variables or a centralized design-token system rather than scattered hardcoded colors.
+
+## D. Interface Preferences
+
+Allow manageable preferences:
+
+- Sidebar expanded/collapsed.
+- Default dashboard view.
+- Date format.
+- Language preparation.
+- Light/dark/system mode.
+- Compact or comfortable table density.
+
+Do not create dozens of settings.
+
+## E. Academy Configuration
+
+Settings for:
+
+- Admission statuses.
+- Courses.
+- Fee defaults.
+- Attendance preferences.
+- Receipt numbering.
+- Student ID format.
+- Batch naming format.
+
+Provide reasonable defaults.
+
+Keep configuration simple and understandable.
+
+---
+
+# 22. USER MANAGEMENT AND PERMISSIONS
+
+Initially, support:
+
+- Academy Owner.
+- Academy Admin.
+- Staff (optional, basic restricted role).
+
+The academy owner should be able to manage authorized staff accounts.
+
+Use permissions to restrict sensitive operations.
+
+For example:
+
+- View students.
+- Manage students.
+- View payments.
+- Record payments.
+- Edit payments.
+- View reports.
+- Manage settings.
+
+Do not make a complex permission matrix in the first release.
+
+Provide simple role presets and, if needed, a limited set of permission toggles.
+
+The SaaS super admin and academy admin must be separate roles with separate authorization logic.
+
+---
+
+# 23. SEARCH AND FILTERING
+
+Implement a useful global search within the academy.
+
+Search for:
+
+- Students.
+- Admission applicants.
+- Teachers.
+- Courses.
+- Batches.
+
+Provide useful filters on list pages.
+
+Search must be responsive and must not expose data outside the tenant.
+
+---
+
+# 24. NOTIFICATIONS
+
+Create a basic notification center inside the admin portal.
+
+Notifications may include:
+
+- New admission application.
+- Follow-up due.
+- Payment recorded.
+- Upcoming class.
+- Important system alert.
+
+Initially, notifications should work inside the software.
+
+Prepare future support for:
+
+- Email.
+- WhatsApp integration.
+- Website webhook.
+
+Do not pretend external notifications work if they are not configured.
+
+Show the integration status honestly.
+
+---
+
+# 25. DATABASE STRUCTURE
+
+Create a properly normalized database.
+
+At minimum, prepare the following tables or equivalent entities:
+
+- tenants
+- tenant_settings
+- tenant_branding
+- tenant_theme_settings
+- users
+- tenant_memberships
+- roles
+- permissions
+- students
+- admissions
+- teachers
+- courses
+- batches
+- batch_students
+- attendance_sessions
+- attendance_records
+- fee_assignments
+- payments
+- payment_adjustments
+- expenses
+- timetable_entries
+- notices
+- notifications
+- audit_logs
+- integration_credentials
+- integration_events
+- subscription_plans
+- tenant_subscriptions
+
+Use:
+
+- UUID primary keys.
+- Foreign keys.
+- Created timestamps.
+- Updated timestamps where appropriate.
+- Tenant ID on tenant-owned records.
+- Appropriate indexes.
+- Constraints.
+- Unique constraints where necessary.
+- Safe deletion policies.
+
+Do not create one enormous table containing every kind of information.
+
+Maintain a clean and maintainable schema.
+
+Use database transactions for operations that involve multiple related records.
+
+For example, converting an approved admission to a student should be handled in a transaction or otherwise protected from partial failure and duplicate creation.
+
+---
+
+# 26. AUTHENTICATION AND SECURITY
+
+Build secure authentication.
+
+Requirements:
+
+- Login.
+- Logout.
+- Session management.
+- Password reset.
+- Protected routes.
+- Tenant membership verification.
+- Role verification.
+- Secure authorization.
+- Tenant isolation.
+- Input validation.
+- File upload validation.
+- Rate limiting for sensitive endpoints.
+- Error handling.
+- Secure secrets management.
+
+Do not create fake authentication.
+
+Do not hardcode passwords.
+
+Do not expose secrets in the frontend.
+
+Do not trust the tenant ID supplied by the client without validating the authenticated user's membership.
+
+All tenant-specific requests must be authorized.
+
+---
+
+# 27. BACKUP AND RECOVERY PREPARATION
+
+Prepare a backup-friendly data architecture.
+
+The application should support reliable backups and recovery.
+
+Do not add a dangerous restore button that overwrites data without confirmation.
+
+Prepare documentation or settings for:
+
+- Backup strategy.
+- Database recovery.
+- Exporting academy data.
+- CSV export.
+- Future full tenant data export.
+
+Academy data must remain structured and exportable.
+
+Avoid vendor lock-in where practical.
+
+---
+
+# 28. EMPTY STATES AND ONBOARDING
+
+When a new academy is created, it should not look broken or empty.
+
+Provide a short setup process.
+
+Suggested first-time setup:
+
+1. Add academy name.
+2. Upload logo.
+3. Select theme.
+4. Add first course.
+5. Add first teacher.
+6. Create first batch.
+7. Add students or import student records.
+
+Use a small onboarding checklist on the dashboard.
+
+Do not force the user through a long wizard.
+
+Allow them to skip steps and complete setup later.
+
+---
+
+# 29. IMPORT AND EXPORT
+
+Prepare basic CSV import/export.
+
+Student import should support:
+
+- Full name.
+- Guardian name.
+- Phone.
+- Email.
+- Course.
+- Batch.
+- Enrollment date.
+- Fee.
+
+Import process:
+
+1. Upload CSV.
+2. Preview records.
+3. Validate fields.
+4. Identify possible duplicates.
+5. Show errors.
+6. Confirm import.
+7. Import only after confirmation.
+
+Do not import data silently.
+
+Export lists to CSV.
+
+---
+
+# 30. UI COMPONENTS
+
+Build reusable components:
+
+- Sidebar.
+- Header.
+- Page title.
+- Breadcrumbs.
+- Summary cards.
+- Data table.
+- Search bar.
+- Filters.
+- Pagination.
+- Status badges.
+- Modal.
+- Drawer.
+- Confirmation dialog.
+- Toast notifications.
+- Empty states.
+- Loading states.
+- Error states.
+- Form inputs.
+- Date picker.
+- File upload.
+- Avatar.
+- Dropdown.
+- Tabs.
+
+Tables must be readable and responsive.
+
+Avoid horizontal scrolling on mobile wherever practical.
+
+---
+
+# 31. DATA TABLE BEHAVIOR
+
+List pages should provide:
+
+- Search.
+- Pagination.
+- Sorting.
+- Filters.
+- Column headings.
+- Action menu.
+- View.
+- Edit.
+- Archive.
+
+Do not put 20 actions on every row.
+
+Use a simple three-dot action menu where appropriate.
+
+Do not use destructive actions without confirmation.
+
+---
+
+# 32. PERFORMANCE
+
+The application must remain fast as the academy grows.
+
+Implement:
+
+- Pagination.
+- Efficient database queries.
+- Indexed columns.
+- Avoid unnecessary fetching of all records.
+- Loading indicators.
+- Optimistic updates only where safe.
+- Proper query caching where suitable.
+- Lazy loading for larger pages.
+
+Do not load the entire database into the frontend.
+
+---
+
+# 33. RESPONSIVE DESIGN
+
+The software must work on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Desktop is the primary administrative environment.
+
+Mobile must still allow:
+
+- Viewing dashboard.
+- Searching students.
+- Checking admissions.
+- Recording payments.
+- Viewing timetable.
+- Marking attendance.
+
+Adapt the sidebar and tables for smaller screens.
+
+---
+
+# 34. ERROR HANDLING
+
+Create understandable error messages.
+
+Examples:
+
+- "Unable to save student. Please try again."
+- "This phone number may already exist."
+- "You do not have permission to perform this action."
+- "This admission has already been converted into a student record."
+- "This batch conflicts with another scheduled class."
+
+Never display raw stack traces to users.
+
+Log technical errors appropriately.
+
+Do not hide database failures.
+
+---
+
+# 35. FUTURE WEBSITE CONNECTIVITY
+
+This is one of the most important future requirements.
+
+The software must be ready to connect with external websites, but website construction is not part of this initial build.
+
+The future integration flow should work like this:
+
+Academy website → Secure API / Webhook → AcademyOS → Admission Dashboard → Notification
+
+Example:
+
+1. A student visits an academy's website.
+2. The student fills out an admission form.
+3. The website sends the application securely to AcademyOS.
+4. AcademyOS identifies the correct tenant.
+5. The application is stored in the database.
+6. The application appears in the academy's Admission section.
+7. The dashboard shows a new application notification.
+8. The admin can contact the applicant.
+9. The admin can schedule a trial.
+10. The admin can approve the application.
+11. The admin can convert it to a student record.
+
+Prepare the necessary architecture and integration settings.
+
+Do not create a fake working integration.
+
+If an API has not been configured, display "Integration not connected."
+
+---
+
+# 36. PRODUCT SIMPLICITY RULE
+
+Do not repeat the previous mistake of making the software excessively complicated.
+
+The user must not feel overwhelmed.
+
+Follow these rules:
+
+- Keep the main navigation limited.
+- Avoid unnecessary nested menus.
+- Do not show advanced settings unless they are needed.
+- Use sensible defaults.
+- Put advanced configuration in settings.
+- Use clear labels.
+- Use simple language.
+- Avoid technical jargon in academy admin screens.
+- Do not add features just because they are technically possible.
+- Do not build chat, social networking, complex LMS features, video hosting, AI tutor, exam engine, parent portal, payroll system, inventory, or CRM automation in this initial version unless specifically requested later.
+
+The core system should be excellent at managing an academy, not mediocre at 100 unrelated features.
+
+---
+
+# 37. TESTING REQUIREMENTS
+
+Before declaring the software complete, test its core operations.
+
+## Tenant testing
+
+- Create two separate tenants.
+- Add students to both.
+- Confirm that Tenant A cannot access Tenant B.
+- Confirm that changing record IDs cannot bypass tenant isolation.
+- Confirm tenant settings remain separate.
+- Confirm themes remain separate.
+- Confirm tenant logos remain separate.
+
+## Data testing
+
+- Create a student.
+- Edit the student.
+- Refresh the page.
+- Confirm data persists.
+- Navigate away and return.
+- Confirm data remains unchanged.
+- Archive the student.
+- Confirm historical records remain available.
+- Test duplicate prevention.
+
+## Admissions testing
+
+- Create application.
+- Edit application.
+- Change status.
+- Convert to student.
+- Attempt conversion again.
+- Confirm no duplicate student is created.
+
+## Finance testing
+
+- Create fee assignment.
+- Record partial payment.
+- Record remaining payment.
+- Confirm balances.
+- Edit or correct a payment using the authorized process.
+- Confirm the audit log.
+
+## Attendance testing
+
+- Mark attendance.
+- Save.
+- Refresh.
+- Confirm saved attendance persists.
+- Reopen same date.
+- Confirm existing attendance is loaded.
+- Confirm duplicates are not created.
+
+## Settings testing
+
+- Upload logo.
+- Change theme.
+- Save.
+- Refresh.
+- Confirm branding remains.
+- Change tenant settings.
+- Confirm another tenant is unaffected.
+
+Do not declare features working until they have actually been tested.
+
+---
+
+# 38. IMPLEMENTATION APPROACH
+
+Do not attempt to create a huge unfinished application in one pass.
+
+Build the application in well-defined phases, but maintain one coherent project.
+
+## Phase 1 — Foundation
+
+- Project structure.
+- Design system.
+- Authentication.
+- Tenant architecture.
+- Database schema.
+- Security policies.
+- SaaS super admin.
+- Academy admin.
+- Tenant creation.
+- Academy branding and settings.
+
+## Phase 2 — Core Academy Operations
+
+- Dashboard.
+- Admissions.
+- Students.
+- Teachers.
+- Courses.
+- Batches.
+
+## Phase 3 — Operations
+
+- Attendance.
+- Fees.
+- Payments.
+- Expenses.
+- Timetable.
+- Notices.
+
+## Phase 4 — Reports and Integrations
+
+- Reports.
+- CSV import/export.
+- Integration settings.
+- Secure admission API preparation.
+- Audit log.
+- Notifications.
+
+## Phase 5 — Quality and Finalization
+
+- Responsive design.
+- Testing.
+- Security review.
+- Bug fixing.
+- Data integrity checks.
+- Empty states.
+- Loading states.
+- Error handling.
+- Documentation.
+
+Each phase must be integrated with the previous phase.
+
+Do not create separate disconnected demos.
+
+---
+
+# 39. DEVELOPMENT RULES
+
+While building:
+
+- Do not use placeholder buttons.
+- Do not create nonfunctional navigation.
+- Do not fake database records.
+- Do not use static charts pretending to show real data.
+- Do not hardcode tenant information throughout the application.
+- Do not hardcode theme colors in individual pages.
+- Do not leave important forms without validation.
+- Do not leave save buttons without backend functionality.
+- Do not hide failed operations.
+- Do not break previously working modules when adding new ones.
+- Do not replace existing database data during updates.
+- Do not rewrite the whole project unnecessarily.
+- Keep existing working functionality stable.
+- Use reusable components.
+- Keep TypeScript types accurate.
+- Maintain consistent UI patterns.
+- Fix errors before moving forward.
+
+If an integration or functionality cannot be completed in the current environment, explain exactly what is missing and build the closest honest, functional implementation without pretending it is complete.
+
+---
+
+# 40. FINAL PRODUCT EXPECTATION
+
+The finished application should look and behave like a professional commercial SaaS product.
+
+It should be suitable for demoing to potential clients and eventually selling to independent academies.
+
+It should have:
+
+- A professional login experience.
+- A secure SaaS super admin.
+- A separate academy admin experience.
+- Multi-tenant database architecture.
+- Tenant isolation.
+- Academy branding.
+- Logo customization.
+- Theme customization.
+- A useful dashboard.
+- Admissions management.
+- Student management.
+- Teacher management.
+- Courses.
+- Classes and batches.
+- Attendance.
+- Fees.
+- Payments.
+- Expenses.
+- Timetable.
+- Notices.
+- Reports.
+- User management.
+- Audit history.
+- Website integration readiness.
+- Reliable data persistence.
+- Responsive design.
+- Clean navigation.
+- Simple user experience.
+
+The software should prioritize stability, clarity, and usability over the number of features.
+
+---
+
+# 41. START NOW
+
+First, analyze the full requirements and establish the correct architecture.
+
+Then:
+
+1. Explain the proposed architecture briefly.
+2. Create the project structure.
+3. Set up the database schema.
+4. Implement tenant security before building tenant-facing features.
+5. Build the design system.
+6. Build authentication and role separation.
+7. Build the SaaS super admin.
+8. Build the academy admin.
+9. Implement the modules in the phases above.
+10. Test each module.
+11. Fix bugs and integration problems.
+12. Maintain a checklist of completed and incomplete requirements.
+
+Do not stop after producing a design or dashboard mockup.
+
+Do not replace the requested software with a description of how software could be made.
+
+Begin creating the actual application and continue systematically until the available environment has a functioning, integrated product.
+
+**The final priority order is:**
+
+Data Integrity → Security → Multi-Tenancy → Functionality → Simplicity → User Experience → Customization → Scalability → Visual Design.
+
+Build AcademyOS as a product that I can confidently demonstrate, customize, and sell to multiple academy owners.

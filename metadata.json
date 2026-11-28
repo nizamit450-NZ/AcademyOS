@@ -1,0 +1,6 @@
+{
+  "name": "The One Solutions — AcademyOS",
+  "description": "Multi-tenant Academy Management SaaS Platform for academy operations, admissions, attendance, fees, branding, and tenant governance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

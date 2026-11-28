@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The One Solutions — AcademyOS Presentation Deck</title>
+  <link rel="icon" type="image/png" href="public/logo_3d.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(22, 30, 49, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --brand: #0ea5e9;
+      --brand-glow: rgba(14, 165, 233, 0.25);
+      --accent: #10b981;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    /* Presentation Canvas */
+    .deck-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 20%, #151f38 0%, #090d16 80%);
+    }
+    .slide {
+      position: absolute;
+      width: 90vw;
+      max-width: 1280px;
+      height: 85vh;
+      max-height: 720px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 48px 56px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: scale(0.96) translateY(20px);
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+    /* Navigation Bar */
+    .nav-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .slide-counter { font-size: 13px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+    /* Slide Components */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      background: var(--brand-glow);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      width: fit-content;
+    }
+    .slide-title {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 12px;
+      letter-spacing: -0.02em;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .slide-subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      max-width: 800px;
+      line-height: 1.5;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 24px;
+      border-radius: 16px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(14, 165, 233, 0.4);
+    }
+    .feature-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+    .feature-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    /* Speaker Notes Modal */
+    .notes-box {
+      background: rgba(0, 0, 0, 0.4);
+      border-left: 3px solid var(--brand);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 16px;
+    }
+    .notes-box strong { color: var(--brand); }
+    /* Key Hints */
+    .key-hint {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .key-hint kbd {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="key-hint">
+    <span><kbd>←</kbd> <kbd>→</kbd> Navigate</span>
+    <span><kbd>F</kbd> Fullscreen</span>
+    <span><kbd>N</kbd> Notes</span>
+  </div>
+
+  <div class="deck-container">
+
+    <!-- SLIDE 1: Title / Cover -->
+    <div class="slide active" data-notes="Welcome everyone. Today I am thrilled to introduce AcademyOS—an all-in-one multi-tenant management platform built to transform educational academies, coaching centers, and modern institutions.">
+      <div>
+        <div class="badge">Next-Gen SaaS Platform</div>
+        <div style="display: flex; align-items: center; gap: 20px; margin-top: 24px;">
+          <img src="public/logo_3d.png" style="width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 10px 25px var(--brand-glow);" alt="Logo">
+          <div>
+            <h1 class="slide-title gradient-text">The One Solutions<br>AcademyOS</h1>
+          </div>
+        </div>
+        <p class="slide-subtitle">The complete multi-tenant operating system for modern academies, admissions, attendance, billing, and institutional governance.</p>
+      </div>
+
+      <div style="display: flex; gap: 40px; border-top: 1px solid var(--card-border); padding-top: 20px;">
+        <div>
+          <p style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Platform Architect</p>
+          <p style="font-size: 15px; font-weight: 600; margin-top: 4px;">The One Solutions</p>
+        </div>
+        <div>
+          <p style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Super Administrator</p>
+          <p style="font-size: 15px; font-weight: 600; margin-top: 4px;">nizamit450@gmail.com</p>
+        </div>
+        <div>
+          <p style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Core Stack</p>
+          <p style="font-size: 15px; font-weight: 600; margin-top: 4px;">React 19 · Node.js · SQLite · Gemini AI</p>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Introduce AcademyOS as a turnkey solution that replaces 5+ disconnected tools (spreadsheets, paper registers, payment logs, manual timetables) with a single unified cloud system.
+      </div>
+    </div>
+
+    <!-- SLIDE 2: The Problem -->
+    <div class="slide" data-notes="Every academy owner struggles with the same operational friction: chaotic admissions, manual paper attendance, delayed fee collection, and zero visibility into teacher-student analytics.">
+      <div>
+        <div class="badge" style="color: #f43f5e; background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.3);">The Challenge</div>
+        <h2 class="slide-title">Academies are Broken by Fragmented Tools</h2>
+        <p class="slide-subtitle">Operating an educational institute with disjointed software causes administrative burnout and revenue leakage.</p>
+        
+        <div class="grid-cards">
+          <div class="feature-card">
+            <div class="feature-icon">📑</div>
+            <div class="feature-title">Manual Admissions & Records</div>
+            <div class="feature-desc">Lost inquiries, paper admission forms, and scattered student dossiers lead to missed enrollments.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💸</div>
+            <div class="feature-title">Chaotic Fee Tracking</div>
+            <div class="feature-desc">No automated receipts, unrecorded dues, and hours wasted reconciling cash and bank transfers.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⏱️</div>
+            <div class="feature-title">Paper Attendance & Timetables</div>
+            <div class="feature-desc">Manual register markups offer zero real-time insights for parents, teachers, and management.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Emphasize how much time and money academy directors lose each month simply chasing fees and untangling scheduling conflicts.
+      </div>
+    </div>
+
+    <!-- SLIDE 3: The Solution - AcademyOS Overview -->
+    <div class="slide" data-notes="AcademyOS provides an end-to-end multi-tenant SaaS architecture. In minutes, an institute can be onboarded with their dedicated workspace, staff roles, and custom branding.">
+      <div>
+        <div class="badge">The Solution</div>
+        <h2 class="slide-title">Meet AcademyOS: The All-in-One Engine</h2>
+        <p class="slide-subtitle">A centralized digital operating system tailored specifically for academic workflows and administrative speed.</p>
+        
+        <div class="grid-cards">
+          <div class="feature-card">
+            <div class="feature-icon">🏢</div>
+            <div class="feature-title">Multi-Tenant Architecture</div>
+            <div class="feature-desc">Complete data isolation per academy with custom subdomains, white-label branding, and role-based permissions.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">Real-Time Operational Dashboard</div>
+            <div class="feature-desc">Live metrics on active students, monthly collections, staff occupancy, batch progress, and expense ratios.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">Instant Desktop & Web App</div>
+            <div class="feature-desc">Runs both as a standalone native desktop application and on any mobile or desktop web browser.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Highlight the multi-tenant capability: one installation can serve hundreds of independent academies, tuition centers, or franchise branches.
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Academic Modules -->
+    <div class="slide" data-notes="Here is what powers the daily academy operations: comprehensive student management, course catalogs, batch scheduling, and teacher assignments.">
+      <div>
+        <div class="badge">Core Functionality</div>
+        <h2 class="slide-title">Academic & Daily Operations</h2>
+        <p class="slide-subtitle">Everything teachers, registrars, and coordinators need to run classes seamlessly.</p>
+        
+        <div class="grid-cards">
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <div class="feature-title">Admissions Pipeline</div>
+            <div class="feature-desc">From initial lead inquiry to full student registration with tracking across all enrollment stages.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <div class="feature-title">Courses, Batches & Timetables</div>
+            <div class="feature-desc">Organize multiple subjects, assign qualified instructors, and manage conflict-free weekly schedules.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">✅</div>
+            <div class="feature-title">Daily Attendance Tracking</div>
+            <div class="feature-desc">One-click student and staff attendance marking with historical logs and absentee trend reporting.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Walk through the lifecycle: Student inquires -> Enrolls in Batch -> Gets scheduled in Timetable -> Marked present in Attendance!
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Financial Management -->
+    <div class="slide" data-notes="Finance is the lifeblood of any academy. AcademyOS gives complete command over tuition fees, dues, installment plans, receipts, and operating expense categorization.">
+      <div>
+        <div class="badge">Revenue & Accounting</div>
+        <h2 class="slide-title">Smart Fees, Billing & Expense Control</h2>
+        <p class="slide-subtitle">Ensure positive cash flow with transparent fee tracking and professional receipts.</p>
+        
+        <div class="grid-cards">
+          <div class="feature-card">
+            <div class="feature-icon">🧾</div>
+            <div class="feature-title">Instant Receipts & Invoicing</div>
+            <div class="feature-desc">Generate professional, branded fee receipts upon payment collection with automatic sequential numbering.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <div class="feature-title">Dues & Overdue Management</div>
+            <div class="feature-desc">Spot outstanding balances instantly. Export financial summaries directly to CSV for external audits.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📉</div>
+            <div class="feature-title">Institutional Expense Tracking</div>
+            <div class="feature-desc">Log rent, utilities, teaching equipment, and instructor payroll to maintain healthy profit margins.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Point out that directors can view exact monthly profits: Total Collections minus Operating Expenses in real-time.
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Super Admin & SaaS Governance -->
+    <div class="slide" data-notes="For the platform owner, the Super Admin portal offers powerful governance: provisioning academies, managing subscription tiers, approving on-demand tenant requests, and configuring SMTP.">
+      <div>
+        <div class="badge">Platform Ownership</div>
+        <h2 class="slide-title">Super Admin Portal & SaaS Governance</h2>
+        <p class="slide-subtitle">A high-altitude control tower to manage, monetize, and scale your academy network.</p>
+        
+        <div class="grid-cards">
+          <div class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <div class="feature-title">Subscription Tier Catalog</div>
+            <div class="feature-desc">Pre-configured Starter, Growth, and Enterprise plans with flexible student, teacher, and feature caps.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">✉️</div>
+            <div class="feature-title">Live SMTP Email Automation</div>
+            <div class="feature-desc">Native Gmail & custom SMTP integration to auto-dispatch single-use invitations and approval alerts.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <div class="feature-title">Two-Gate Approval Security</div>
+            <div class="feature-desc">Tenants onboard via secure invitation tokens and require explicit Super Admin activation before access.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Show how easy it is to monetize: academies subscribe to monthly or annual tiers, while the platform owner controls feature gates.
+      </div>
+    </div>
+
+    <!-- SLIDE 7: High-Tech Stack -->
+    <div class="slide" data-notes="AcademyOS is engineered for raw speed, zero server lag, and future-proof extensibility with built-in AI capabilities.">
+      <div>
+        <div class="badge">Architecture</div>
+        <h2 class="slide-title">Speed, Security & Built-in Gemini AI</h2>
+        <p class="slide-subtitle">Engineered on modern web standards with local-first reliability and cloud readiness.</p>
+        
+        <div class="grid-cards">
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">React 19 + Tailwind v4</div>
+            <div class="feature-desc">Ultra-responsive, clean glassmorphism interface with instant client-side rendering and zero layout shift.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💾</div>
+            <div class="feature-title">High-Speed SQLite DB</div>
+            <div class="feature-desc">Lightweight, bulletproof ACID database with WAL journaling, automatic backups, and zero maintenance.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <div class="feature-title">Google Gemini AI Ready</div>
+            <div class="feature-desc">Equipped with @google/genai SDK for smart reporting, student evaluation summaries, and intelligent insights.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Emphasize that the software can run completely locally on a desktop or be deployed to Cloud Run / VPS in minutes.
+      </div>
+    </div>
+
+    <!-- SLIDE 8: Call to Action -->
+    <div class="slide" data-notes="Thank you for your time. AcademyOS is live, fully operational, and ready for deployment. Let's open up for questions or see a live walkthrough!">
+      <div>
+        <div class="badge" style="color: #10b981; background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3);">Ready for Deployment</div>
+        <h2 class="slide-title gradient-text">Elevate Your Academy Today</h2>
+        <p class="slide-subtitle">Transform student admissions, secure revenue, and empower your educators with AcademyOS.</p>
+
+        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 32px; margin-top: 32px; display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 22px; font-weight: 700; color: #fff;">Get Started with AcademyOS</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-top: 6px;">Live Demo URL: <span style="font-family: 'JetBrains Mono', monospace; color: var(--brand);">http://localhost:3000</span></p>
+            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">Contact: <span style="font-weight: 600; color: #fff;">nizamit450@gmail.com</span></p>
+          </div>
+          <div style="text-align: right;">
+            <div style="background: var(--brand); color: #fff; font-weight: 700; padding: 12px 28px; border-radius: 12px; display: inline-block; box-shadow: 0 8px 20px var(--brand-glow);">
+              Start Live Demo →
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Presenter Note:</strong> Close with confidence: offer an immediate live demo on the spot by opening the desktop app window!
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Navigation Bar -->
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="prevSlide()">◀ Prev</button>
+    <span class="slide-counter" id="counter">01 / 08</span>
+    <button class="nav-btn" onclick="nextSlide()">Next ▶</button>
+    <button class="nav-btn" onclick="toggleNotes()" style="font-size: 12px; opacity: 0.8;">Toggle Notes</button>
+  </div>
+
+  <script>
+    let current = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    let showNotes = false;
+
+    function update() {
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx === current);
+        const notes = s.querySelector('.notes-box');
+        if (notes) notes.style.display = showNotes ? 'block' : 'none';
+      });
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    }
+
+    function nextSlide() {
+      if (current < slides.length - 1) {
+        current++;
+        update();
+      }
+    }
+
+    function prevSlide() {
+      if (current > 0) {
+        current--;
+        update();
+      }
+    }
+
+    function toggleNotes() {
+      showNotes = !showNotes;
+      update();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      } else if (e.key === 'n' || e.key === 'N') {
+        toggleNotes();
+      }
+    });
+
+    update();
+  </script>
+</body>
+</html>
