@@ -1,8 +1,10 @@
-import admin from 'firebase-admin';
+import * as admin from 'firebase-admin';
 import { db as sqliteDb, nowIso } from './db.ts';
 import {
   getFirestore,
   getFirebaseStatus,
+  saveDocToFirestore,
+  deleteFromFirestore,
   sanitizeForFirestore,
   updateLastSyncTime,
 } from './firebase.ts';
@@ -128,7 +130,11 @@ export async function migrateAllToFirestore(): Promise<{
 
           const docRef = firestore.collection(table).doc(docId);
           const mapped = mapSqliteToFirestoreDoc(table, row);
-          mapped._cloudMigratedAt = admin.firestore.FieldValue.serverTimestamp();
+          try {
+            mapped._cloudMigratedAt = (admin as any).firestore?.FieldValue?.serverTimestamp?.() || nowIso();
+          } catch {
+            mapped._cloudMigratedAt = nowIso();
+          }
 
           batch.set(docRef, mapped, { merge: true });
         }
@@ -182,7 +188,7 @@ export async function syncFromFirestoreToLocal(targetTenantId?: string): Promise
   try {
     for (const table of SYNC_COLLECTIONS) {
       // Query collection: if targetTenantId provided and table is tenant-specific
-      let query: admin.firestore.Query = firestore.collection(table);
+      let query: any = firestore.collection(table);
       if (targetTenantId && !['platform_settings', 'subscription_plans', 'users', 'tenants'].includes(table)) {
         query = query.where('tenantId', '==', targetTenantId);
       }
@@ -338,7 +344,7 @@ export async function syncRecordToCloud(
     return { success: true };
   }
 
-  return saveToFirestore(table, id, mapped, tenantId || row.tenant_id);
+  return saveDocToFirestore(table, id, mapped, tenantId || row.tenant_id);
 }
 
 /**

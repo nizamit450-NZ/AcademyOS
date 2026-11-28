@@ -66,11 +66,12 @@ authRouter.get('/auth/me', (req, res) => {
 });
 
 authRouter.post('/auth/login', (req, res) => {
-  const ip = req.ip || 'local';
-  if (!checkAuthRateLimit(ip)) {
-    res.status(429).json({ error: 'Too many sign-in attempts. Please wait a minute and try again.' });
-    return;
-  }
+  try {
+    const ip = req.ip || 'local';
+    if (!checkAuthRateLimit(ip)) {
+      res.status(429).json({ error: 'Too many sign-in attempts. Please wait a minute and try again.' });
+      return;
+    }
 
   const identifier = String(req.body?.identifier || '').trim();
   const password = String(req.body?.password || '');
@@ -228,6 +229,10 @@ authRouter.post('/auth/login', (req, res) => {
   });
 
   res.json({ ok: true, platformRole: 'super_admin', sessionToken });
+  } catch (err: any) {
+    console.error('[Auth] Login error:', err);
+    res.status(500).json({ error: err?.message || 'Internal login error. Please check server logs.' });
+  }
 });
 
 authRouter.get('/auth/config', (_req, res) => {

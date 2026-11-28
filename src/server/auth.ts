@@ -216,6 +216,16 @@ export function resolveAuthContext(req: Request): AuthContext | null {
   };
 }
 
+export function requireAuth(req: Request, res: Response, next: NextFunction): void {
+  const ctx = resolveAuthContext(req);
+  if (!ctx) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  req.auth = ctx;
+  next();
+}
+
 export function requireSuperAdmin(req: Request, res: Response, next: NextFunction): void {
   const ctx = resolveAuthContext(req);
   if (!ctx) {
