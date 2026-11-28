@@ -41,7 +41,7 @@ import { authorizeGmailSend, getAccessToken } from '../../lib/googleAuth';
 import { api, ApiError } from '../../services/api';
 import { useTimeGreeting } from '../../utils/greeting';
 
-type SaSection = 'overview' | 'tenants' | 'approvals' | 'outbox' | 'audit' | 'settings';
+type SaSection = 'overview' | 'tenants' | 'approvals' | 'plans' | 'billing' | 'announcements' | 'outbox' | 'audit' | 'health' | 'settings';
 
 interface SaOverview {
   totalTenants: number;
@@ -549,9 +549,9 @@ export function SuperAdminPortal({
   const navItems: Array<{ id: SaSection; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { id: 'overview', label: 'Overview', icon: ShieldCheck },
     { id: 'tenants', label: 'Academies', icon: Building2 },
-    { id: 'approvals', label: 'Approvals', icon: UserCheck, badge: pendingApprovalsCount },
+    { id: 'approvals', label: 'Approvals', icon: UserCheck, badge: pendingApprovalsCount }, { id: 'plans', label: 'Subscription Plans', icon: CheckCircle2 }, { id: 'billing', label: 'Billing & Revenue', icon: Building2 }, { id: 'announcements', label: 'Announcements', icon: Send },
     { id: 'outbox', label: 'Email Outbox', icon: Mail },
-    { id: 'audit', label: 'Activity Logs', icon: Activity },
+    { id: 'audit', label: 'Activity Logs', icon: Activity }, { id: 'health', label: 'System Health', icon: ShieldCheck },
     { id: 'settings', label: 'Platform Settings', icon: Settings },
   ];
 
@@ -1051,7 +1051,7 @@ export function SuperAdminPortal({
             </>
           )}
 
-          {section === 'audit' && (
+          {section === 'plans' && (<div className='space-y-6'><PageHeader title='Subscription Plans' subtitle='Manage ACADEX.edu institution tiers and pricing.' breadcrumbs={['ACADEX.edu', 'Subscription Plans']} /><div className='grid grid-cols-1 md:grid-cols-3 gap-4'>{plans.map((p: any, i: number) => (<div key={i} className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><h3 className='font-semibold text-ink'>{p.name}</h3><p className='text-xl font-bold text-ink mt-1'>${p.priceMonthly}/mo</p><p className='text-xs text-ink-muted mt-2'>Max Students: {p.maxStudents} | Max Teachers: {p.maxTeachers}</p></div>))}</div></div>)} {section === 'billing' && (<div className='space-y-6'><PageHeader title='Billing & Revenue' subtitle='Monitor institution subscriptions and revenue.' breadcrumbs={['ACADEX.edu', 'Billing & Revenue']} /><div className='grid grid-cols-1 md:grid-cols-3 gap-4'><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><p className='text-xs text-ink-muted'>Active Subscriptions</p><p className='text-2xl font-bold text-ink mt-1'>{tenants.filter((t: any) => t.status === 'active').length}</p></div><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><p className='text-xs text-ink-muted'>Total Institutions</p><p className='text-2xl font-bold text-ink mt-1'>{tenants.length}</p></div><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><p className='text-xs text-ink-muted'>Available Plans</p><p className='text-2xl font-bold text-ink mt-1'>{plans.length}</p></div></div></div>)} {section === 'announcements' && (<div className='space-y-6'><PageHeader title='System Announcements' subtitle='Broadcast platform notices across ACADEX.edu.' breadcrumbs={['ACADEX.edu', 'Announcements']} /><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-6 text-sm text-ink-muted'>All registered ACADEX.edu institutions receive system notices via their admin dashboard and SMTP outbox.</div></div>)} {section === 'health' && (<div className='space-y-6'><PageHeader title='System Health' subtitle='Real-time status of ACADEX.edu core services.' breadcrumbs={['ACADEX.edu', 'System Health']} /><div className='grid grid-cols-1 md:grid-cols-3 gap-4'><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><p className='text-xs text-ink-muted'>API & Auth Gateway</p><p className='text-base font-semibold text-success mt-1'>Operational (200 OK)</p></div><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><p className='text-xs text-ink-muted'>Multi-Tenant Engine</p><p className='text-base font-semibold text-success mt-1'>Active</p></div><div className='rounded-[var(--radius-lg)] border border-border bg-surface p-5'><p className='text-xs text-ink-muted'>Platform Version</p><p className='text-base font-semibold text-ink mt-1'>ACADEX.edu v1.0</p></div></div></div>)} {section === 'audit' && (
             <>
               <PageHeader
                 title="System Activity Logs"
