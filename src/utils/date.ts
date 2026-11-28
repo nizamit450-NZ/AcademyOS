@@ -1,5 +1,5 @@
 /**
- * Client-Side Centralized Date & Time Utility for AcademyOS
+ * Client-Side Centralized Date & Time Utility for ACADEX
  * Displays all timestamps consistently in Pakistan Standard Time (Asia/Karachi - UTC+5:00)
  */
 

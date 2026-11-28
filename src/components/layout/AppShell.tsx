@@ -151,7 +151,7 @@ export function AppShell({
   }, []);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
-  const displayName = branding?.displayName || tenant?.name || 'AcademyOS';
+  const displayName = branding?.displayName || tenant?.name || 'ACADEX';
   const activeLogo =
     theme?.colorMode === 'dark' || theme?.sidebarStyle === 'dark'
       ? branding?.logoDarkData || branding?.logoLightData

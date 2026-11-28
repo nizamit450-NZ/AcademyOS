@@ -765,7 +765,7 @@ superAdminRouter.get('/super-admin/settings', (req, res) => {
 });
 
 superAdminRouter.put('/super-admin/settings', (req, res) => {
-  const platformName = String(req.body?.platformName || 'The One Solutions').trim();
+  const platformName = String(req.body?.platformName || 'The Digital Studio').trim();
   const supportEmail = String(req.body?.supportEmail || 'support@theonesolutions.io').trim();
   const defaultPlanId = req.body?.defaultPlanId ? String(req.body.defaultPlanId) : null;
   db.prepare(
@@ -1012,7 +1012,7 @@ superAdminRouter.get('/super-admin/database/export', (req, res) => {
   });
 
   res.json({
-    format: 'academyos-backup-v1',
+    format: 'ACADEX-backup-v1',
     exportedAt: nowIso(),
     checksum,
     tables,
@@ -1021,8 +1021,8 @@ superAdminRouter.get('/super-admin/database/export', (req, res) => {
 
 superAdminRouter.post('/super-admin/database/restore', async (req, res) => {
   const body = req.body || {};
-  if (body.format !== 'academyos-backup-v1' || !body.tables || typeof body.tables !== 'object') {
-    res.status(400).json({ error: 'Invalid backup file format. Expected academyos-backup-v1.' });
+  if (body.format !== 'ACADEX-backup-v1' || !body.tables || typeof body.tables !== 'object') {
+    res.status(400).json({ error: 'Invalid backup file format. Expected ACADEX-backup-v1.' });
     return;
   }
 

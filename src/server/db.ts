@@ -7,7 +7,7 @@ const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_N
 
 export const dbPath =
   process.env.DATABASE_PATH ||
-  (isVercel ? path.join('/tmp', 'academyos.db') : path.resolve(process.cwd(), 'data', 'academyos.db'));
+  (isVercel ? path.join('/tmp', 'ACADEX.db') : path.resolve(process.cwd(), 'data', 'ACADEX.db'));
 
 const backupDir = isVercel ? path.join('/tmp', 'backups') : path.resolve(path.dirname(dbPath), 'backups');
 
@@ -16,7 +16,7 @@ try {
   fs.mkdirSync(backupDir, { recursive: true });
 
   if (isVercel && !fs.existsSync(dbPath)) {
-    const seedSource = path.resolve(process.cwd(), 'data', 'academyos.db');
+    const seedSource = path.resolve(process.cwd(), 'data', 'ACADEX.db');
     if (fs.existsSync(seedSource)) {
       fs.copyFileSync(seedSource, dbPath);
       console.log('[Database] Seeded Vercel serverless storage from bundled SQLite template.');
@@ -70,7 +70,7 @@ export function initSchema(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS platform_settings (
       id TEXT PRIMARY KEY,
-      platform_name TEXT NOT NULL DEFAULT 'The One Solutions',
+      platform_name TEXT NOT NULL DEFAULT 'The Digital Studio',
       support_email TEXT NOT NULL DEFAULT 'support@theonesolutions.io',
       allow_self_signup INTEGER NOT NULL DEFAULT 0,
       allow_google_login INTEGER NOT NULL DEFAULT 1,
@@ -610,7 +610,7 @@ export async function createDatabaseSnapshot(prefix = 'snapshot'): Promise<Snaps
   fs.mkdirSync(backupDir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const safePrefix = prefix.replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'snapshot';
-  const filename = `academyos-${safePrefix}-${stamp}.db`;
+  const filename = `ACADEX-${safePrefix}-${stamp}.db`;
   const target = path.join(backupDir, filename);
 
   await db.backup(target);

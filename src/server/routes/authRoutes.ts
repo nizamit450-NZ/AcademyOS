@@ -467,16 +467,16 @@ authRouter.post('/auth/password-reset-request', async (req, res) => {
     const dispatchResult = await dispatchEmail({
       tenantId: null,
       toEmail: user.email,
-      subject: 'The One Solutions — Password Reset Link',
+      subject: 'The Digital Studio — Password Reset Link',
       textBody: [
         `Hello ${user.full_name},`,
         '',
-        'A password reset was requested for your account on The One Solutions.',
+        'A password reset was requested for your account on The Digital Studio.',
         `Reset link (expires in 1 hour): ${resetUrl}`,
         '',
         'If you did not request this, you can safely ignore this message.',
       ].join('\n'),
-      htmlBody: `<p>Hello ${user.full_name},</p><p>A password reset was requested for your account on The One Solutions.</p><p><a href="${resetUrl}">Reset Your Password</a> (expires in 1 hour).</p>`,
+      htmlBody: `<p>Hello ${user.full_name},</p><p>A password reset was requested for your account on The Digital Studio.</p><p><a href="${resetUrl}">Reset Your Password</a> (expires in 1 hour).</p>`,
     });
     dispatchStatus = dispatchResult.status;
   }

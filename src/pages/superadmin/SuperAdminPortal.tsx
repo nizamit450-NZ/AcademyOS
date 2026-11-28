@@ -704,12 +704,12 @@ export function SuperAdminPortal({
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src="/logo.png"
-            alt="AcademyOS"
+            alt="ACADEX"
             className="h-8 w-8 shrink-0 rounded-[var(--radius-md)] object-contain bg-black p-0.5"
           />
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">The One Solutions</p>
+              <p className="text-sm font-semibold truncate">The Digital Studio</p>
               <p className="text-[11px] text-sidebar-muted truncate">Super Admin</p>
             </div>
           )}
@@ -880,7 +880,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title={`${greeting}, ${user?.fullName || 'Admin'}!`}
                 subtitle={`Platform overview · ${user?.email || ''}`}
-                breadcrumbs={['The One Solutions', 'Overview']}
+                breadcrumbs={['The Digital Studio', 'Overview']}
                 actions={
                   <Button onClick={() => setCreateOpen(true)}>
                     <Plus className="h-4 w-4" aria-hidden="true" />
@@ -953,7 +953,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Registered Academies"
                 subtitle="Provision isolated tenant workspaces, manage subscriptions, and monitor status."
-                breadcrumbs={['The One Solutions', 'Academies']}
+                breadcrumbs={['The Digital Studio', 'Academies']}
                 actions={
                   <Button onClick={() => setCreateOpen(true)}>
                     <Plus className="h-4 w-4" aria-hidden="true" />
@@ -978,7 +978,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Onboarding & Account Approvals"
                 subtitle="Approve or reject academy administrator accounts after invitation setup."
-                breadcrumbs={['The One Solutions', 'Approvals']}
+                breadcrumbs={['The Digital Studio', 'Approvals']}
               />
               <DataTable
                 columns={approvalColumns}
@@ -996,7 +996,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Email Outbox"
                 subtitle="Audit log of generated tenant invitation and approval emails."
-                breadcrumbs={['The One Solutions', 'Email Outbox']}
+                breadcrumbs={['The Digital Studio', 'Email Outbox']}
               />
               <div className="space-y-3">
                 {outbox.length === 0 ? (
@@ -1056,7 +1056,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="System Activity Logs"
                 subtitle="Read-only governance history across platform and tenants."
-                breadcrumbs={['The One Solutions', 'Activity Logs']}
+                breadcrumbs={['The Digital Studio', 'Activity Logs']}
               />
               <Card padding="p-0">
                 <div className="divide-y divide-border-hairline">
@@ -1081,7 +1081,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Platform Settings"
                 subtitle="Admin credentials, authentication security, SaaS configuration, and email transport."
-                breadcrumbs={['The One Solutions', 'Platform Settings']}
+                breadcrumbs={['The Digital Studio', 'Platform Settings']}
               />
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card className="lg:col-span-2">
@@ -1362,7 +1362,7 @@ export function SuperAdminPortal({
                           const url = URL.createObjectURL(blob);
                           const a = document.createElement('a');
                           a.href = url;
-                          a.download = `academyos-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                          a.download = `ACADEX-backup-${new Date().toISOString().slice(0, 10)}.json`;
                           document.body.appendChild(a);
                           a.click();
                           a.remove();
@@ -1859,7 +1859,7 @@ export function SuperAdminPortal({
                   size="sm"
                   onClick={() => {
                     const msg = [
-                      `Welcome to The One Solutions`,
+                      `Welcome to The Digital Studio`,
                       `Academy: ${createdInviteResult.academyName}`,
                       `Assigned Subdomain: ${createdInviteResult.subdomain}.theonesolutions.app`,
                       `Registered Email: ${createdInviteResult.email}`,

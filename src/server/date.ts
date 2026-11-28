@@ -1,5 +1,5 @@
 /**
- * Centralized Date & Time Utility for AcademyOS (Server-side)
+ * Centralized Date & Time Utility for ACADEX (Server-side)
  * Configured for Pakistan Standard Time (Asia/Karachi - UTC+5:00)
  */
 

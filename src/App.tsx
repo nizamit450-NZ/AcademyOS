@@ -69,7 +69,7 @@ function AppRouter() {
       <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 rounded-[var(--radius-md)] bg-brand animate-pulse" />
-          <p className="text-xs font-medium text-ink-muted">Loading AcademyOS…</p>
+          <p className="text-xs font-medium text-ink-muted">Loading ACADEX…</p>
         </div>
       </div>
     );
