@@ -105,7 +105,7 @@ export function InviteAcceptPage({
               OS
             </div>
             <div>
-              <p className="text-sm font-semibold text-ink">The Digital Studio</p>
+              <p className="text-sm font-semibold text-ink">ACADEX.edu</p>
               <p className="text-xs text-ink-muted">Secure Academy Onboarding</p>
             </div>
           </div>
@@ -164,7 +164,7 @@ export function InviteAcceptPage({
           </Card>
         ) : (
           <Card padding="p-6 sm:p-8">
-            <p className="text-xs font-semibold text-brand">Welcome to The Digital Studio</p>
+            <p className="text-xs font-semibold text-brand">Welcome to ACADEX.edu</p>
             <h1 className="mt-1 text-xl font-semibold text-ink">Complete your academy account setup</h1>
             <p className="mt-1 text-sm text-ink-muted">
               Set your administrator username and password. Your account will require Super Admin approval before login

@@ -765,7 +765,7 @@ superAdminRouter.get('/super-admin/settings', (req, res) => {
 });
 
 superAdminRouter.put('/super-admin/settings', (req, res) => {
-  const platformName = String(req.body?.platformName || 'The Digital Studio').trim();
+  const platformName = String(req.body?.platformName || 'ACADEX.edu').trim();
   const supportEmail = String(req.body?.supportEmail || 'support@theonesolutions.io').trim();
   const defaultPlanId = req.body?.defaultPlanId ? String(req.body.defaultPlanId) : null;
   db.prepare(

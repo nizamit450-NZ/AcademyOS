@@ -48,7 +48,7 @@ export function seedDatabase(): void {
     // 2. Platform Settings
     db.prepare(
       `INSERT INTO platform_settings (id, platform_name, support_email, allow_self_signup, default_plan_id, updated_at)
-       VALUES (?, 'The Digital Studio', ?, 0, ?, ?)`
+       VALUES (?, 'ACADEX.edu', ?, 0, ?, ?)`
     ).run(uid(), primaryAdminEmail, growthPlanId, ts);
 
     // 3. Primary Super Admin Owner (Default credentials: admin / Admin@1234)

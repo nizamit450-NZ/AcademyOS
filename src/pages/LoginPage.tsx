@@ -188,7 +188,7 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
                   className="h-9 w-9 shrink-0 rounded-[var(--radius-md)] object-contain bg-black p-1 shadow-sm"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-ink">The Digital Studio</p>
+                  <p className="text-sm font-semibold text-ink">ACADEX.edu</p>
                   <p className="text-xs text-ink-muted">Admin Portal Security</p>
                 </div>
               </div>
@@ -251,7 +251,7 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
                 className="h-9 w-9 shrink-0 rounded-[var(--radius-md)] object-contain bg-black p-1 shadow-sm"
               />
               <div>
-                <p className="text-sm font-semibold text-ink">The Digital Studio</p>
+                <p className="text-sm font-semibold text-ink">ACADEX.edu</p>
                 <p className="text-xs text-ink-muted">Admin Portal</p>
               </div>
             </div>

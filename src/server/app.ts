@@ -45,7 +45,7 @@ app.use((req, res, next) => {
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    app: 'ACADEX — The Digital Studio',
+    app: 'ACADEX — ACADEX.edu',
     timestamp: new Date().toISOString(),
     environment: process.env.VERCEL ? 'vercel_serverless' : 'local_standalone',
   });

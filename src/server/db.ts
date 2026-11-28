@@ -70,7 +70,7 @@ export function initSchema(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS platform_settings (
       id TEXT PRIMARY KEY,
-      platform_name TEXT NOT NULL DEFAULT 'The Digital Studio',
+      platform_name TEXT NOT NULL DEFAULT 'ACADEX.edu',
       support_email TEXT NOT NULL DEFAULT 'support@theonesolutions.io',
       allow_self_signup INTEGER NOT NULL DEFAULT 0,
       allow_google_login INTEGER NOT NULL DEFAULT 1,

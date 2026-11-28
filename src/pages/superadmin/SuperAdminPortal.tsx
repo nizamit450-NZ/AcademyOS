@@ -709,7 +709,7 @@ export function SuperAdminPortal({
           />
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">The Digital Studio</p>
+              <p className="text-sm font-semibold truncate">ACADEX.edu</p>
               <p className="text-[11px] text-sidebar-muted truncate">Super Admin</p>
             </div>
           )}
@@ -880,7 +880,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title={`${greeting}, ${user?.fullName || 'Admin'}!`}
                 subtitle={`Platform overview · ${user?.email || ''}`}
-                breadcrumbs={['The Digital Studio', 'Overview']}
+                breadcrumbs={['ACADEX.edu', 'Overview']}
                 actions={
                   <Button onClick={() => setCreateOpen(true)}>
                     <Plus className="h-4 w-4" aria-hidden="true" />
@@ -953,7 +953,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Registered Academies"
                 subtitle="Provision isolated tenant workspaces, manage subscriptions, and monitor status."
-                breadcrumbs={['The Digital Studio', 'Academies']}
+                breadcrumbs={['ACADEX.edu', 'Academies']}
                 actions={
                   <Button onClick={() => setCreateOpen(true)}>
                     <Plus className="h-4 w-4" aria-hidden="true" />
@@ -978,7 +978,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Onboarding & Account Approvals"
                 subtitle="Approve or reject academy administrator accounts after invitation setup."
-                breadcrumbs={['The Digital Studio', 'Approvals']}
+                breadcrumbs={['ACADEX.edu', 'Approvals']}
               />
               <DataTable
                 columns={approvalColumns}
@@ -996,7 +996,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Email Outbox"
                 subtitle="Audit log of generated tenant invitation and approval emails."
-                breadcrumbs={['The Digital Studio', 'Email Outbox']}
+                breadcrumbs={['ACADEX.edu', 'Email Outbox']}
               />
               <div className="space-y-3">
                 {outbox.length === 0 ? (
@@ -1056,7 +1056,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="System Activity Logs"
                 subtitle="Read-only governance history across platform and tenants."
-                breadcrumbs={['The Digital Studio', 'Activity Logs']}
+                breadcrumbs={['ACADEX.edu', 'Activity Logs']}
               />
               <Card padding="p-0">
                 <div className="divide-y divide-border-hairline">
@@ -1081,7 +1081,7 @@ export function SuperAdminPortal({
               <PageHeader
                 title="Platform Settings"
                 subtitle="Admin credentials, authentication security, SaaS configuration, and email transport."
-                breadcrumbs={['The Digital Studio', 'Platform Settings']}
+                breadcrumbs={['ACADEX.edu', 'Platform Settings']}
               />
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card className="lg:col-span-2">
@@ -1859,7 +1859,7 @@ export function SuperAdminPortal({
                   size="sm"
                   onClick={() => {
                     const msg = [
-                      `Welcome to The Digital Studio`,
+                      `Welcome to ACADEX.edu`,
                       `Academy: ${createdInviteResult.academyName}`,
                       `Assigned Subdomain: ${createdInviteResult.subdomain}.theonesolutions.app`,
                       `Registered Email: ${createdInviteResult.email}`,

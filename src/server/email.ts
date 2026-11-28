@@ -105,7 +105,7 @@ export async function sendEmailViaGmailApi(params: {
   const boundary = `aos_boundary_${uid().replace(/-/g, '')}`;
   const headers: string[] = [];
   if (params.senderEmail) {
-    headers.push(`From: "The Digital Studio" <${params.senderEmail}>`);
+    headers.push(`From: "ACADEX.edu" <${params.senderEmail}>`);
   }
   headers.push(`To: ${params.toEmail}`);
   headers.push(`Subject: ${encodeRfc2047Subject(params.subject)}`);
@@ -288,7 +288,7 @@ export async function dispatchOutboxViaSmtp(outboxId: string): Promise<{
   try {
     const transporter = buildTransporter(cfg);
     await transporter.sendMail({
-      from: `"The Digital Studio" <${cfg.from}>`,
+      from: `"ACADEX.edu" <${cfg.from}>`,
       to: row.to_email,
       subject: row.subject,
       text: row.text_body,
@@ -340,7 +340,7 @@ export async function dispatchEmail(params: {
     try {
       const transporter = buildTransporter(cfg);
       await transporter.sendMail({
-        from: `"The Digital Studio" <${cfg.from}>`,
+        from: `"ACADEX.edu" <${cfg.from}>`,
         to: params.toEmail,
         subject: params.subject,
         text: params.textBody,
@@ -404,9 +404,9 @@ export async function verifyAndTestSmtp(toEmail: string): Promise<{
     const res = await dispatchEmail({
       tenantId: null,
       toEmail,
-      subject: 'The Digital Studio — Live Email Transport Verified',
-      textBody: `Hello,\n\nYour SMTP configuration (${cfg.host}:${cfg.port}) for The Digital Studio is working properly. Academy invitation links will now be delivered to recipients' inboxes.\n\nSent at ${nowIso()}`,
-      htmlBody: `<div style="font-family: Arial, sans-serif; max-width: 560px; padding: 20px;"><h2>SMTP Connection Verified</h2><p>Your email transport (<strong>${escapeHtml(cfg.host)}:${cfg.port}</strong>) for <strong>The Digital Studio</strong> is active. Academy invitation emails will now be delivered directly to recipients.</p></div>`,
+      subject: 'ACADEX.edu — Live Email Transport Verified',
+      textBody: `Hello,\n\nYour SMTP configuration (${cfg.host}:${cfg.port}) for ACADEX.edu is working properly. Academy invitation links will now be delivered to recipients' inboxes.\n\nSent at ${nowIso()}`,
+      htmlBody: `<div style="font-family: Arial, sans-serif; max-width: 560px; padding: 20px;"><h2>SMTP Connection Verified</h2><p>Your email transport (<strong>${escapeHtml(cfg.host)}:${cfg.port}</strong>) for <strong>ACADEX.edu</strong> is active. Academy invitation emails will now be delivered directly to recipients.</p></div>`,
     });
     return {
       ok: res.status === 'sent_smtp',
@@ -430,12 +430,12 @@ export async function sendTenantInvitationEmail(params: {
   inviteUrl: string;
   expiresAt: string;
 }): Promise<EmailDispatchResult> {
-  const subject = `Welcome to The Digital Studio — Set up ${params.academyName}`;
+  const subject = `Welcome to ACADEX.edu — Set up ${params.academyName}`;
   const expiresLabel = new Date(params.expiresAt).toUTCString();
   const fullSubdomain = `${params.subdomain}.theonesolutions.app`;
 
   const textBody = [
-    'Welcome to The Digital Studio',
+    'Welcome to ACADEX.edu',
     '',
     `Your academy workspace has been provisioned for ${params.academyName}.`,
     `Assigned Subdomain: ${fullSubdomain}`,
@@ -450,8 +450,8 @@ export async function sendTenantInvitationEmail(params: {
 
   const htmlBody = `
     <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #0f172a; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <p style="font-size: 12px; font-weight: 600; color: #1d4ed8; margin: 0 0 8px;">The Digital Studio — ACADEX</p>
-      <h1 style="font-size: 22px; margin: 0 0 16px;">Welcome to The Digital Studio</h1>
+      <p style="font-size: 12px; font-weight: 600; color: #1d4ed8; margin: 0 0 8px;">ACADEX.edu — ACADEX</p>
+      <h1 style="font-size: 22px; margin: 0 0 16px;">Welcome to ACADEX.edu</h1>
       <p style="font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
         An academy workspace has been created for <strong>${escapeHtml(params.academyName)}</strong>.
       </p>
@@ -494,12 +494,12 @@ export async function sendTenantApprovalEmail(params: {
 }): Promise<EmailDispatchResult> {
   const fullSubdomain = `${params.subdomain}.theonesolutions.app`;
   const subject = params.approved
-    ? `Your ${params.academyName} account on The Digital Studio is approved`
+    ? `Your ${params.academyName} account on ACADEX.edu is approved`
     : `Update on your ${params.academyName} setup request`;
 
   const textBody = params.approved
     ? [
-        `Welcome to The Digital Studio, ${params.academyName}!`,
+        `Welcome to ACADEX.edu, ${params.academyName}!`,
         '',
         'Your academy administrator account has been approved and activated by the Super Admin.',
         `Username: ${params.username}`,
