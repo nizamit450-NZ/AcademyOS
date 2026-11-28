@@ -476,7 +476,7 @@ export function SuperAdminPortal({
         title: confirmDecision.action === 'approve' ? 'Account Approved & Activated' : 'Request Rejected',
         message:
           (confirmDecision.action === 'approve'
-            ? `${confirmDecision.row.academyName} can now sign in at ${confirmDecision.row.subdomain}.theonesolutions.app.`
+            ? `${confirmDecision.row.academyName} can now sign in at ${confirmDecision.row.subdomain}.acadex.edu.`
             : `Setup request for ${confirmDecision.row.academyName} was rejected.`) + emailSentMsg,
         variant: confirmDecision.action === 'approve' ? 'success' : 'info',
       });
@@ -562,7 +562,7 @@ export function SuperAdminPortal({
       render: (r) => (
         <div>
           <p className="font-medium text-ink">{r.name}</p>
-          <p className="text-xs text-ink-muted font-mono">{r.slug}.theonesolutions.app</p>
+          <p className="text-xs text-ink-muted font-mono">{r.slug}.acadex.edu</p>
         </div>
       ),
     },
@@ -632,7 +632,7 @@ export function SuperAdminPortal({
       render: (r) => (
         <div>
           <p className="font-medium text-ink">{r.academyName}</p>
-          <p className="text-xs font-mono text-ink-muted">{r.subdomain}.theonesolutions.app</p>
+          <p className="text-xs font-mono text-ink-muted">{r.subdomain}.acadex.edu</p>
         </div>
       ),
     },
@@ -1684,7 +1684,7 @@ export function SuperAdminPortal({
                 className="rounded-r-none font-mono"
               />
               <span className="inline-flex items-center h-[40px] px-3 rounded-r-[var(--radius-md)] border border-l-0 border-border-hairline bg-surface-subtle text-xs text-ink-muted whitespace-nowrap">
-                .theonesolutions.app
+                .acadex.edu
               </span>
             </div>
           </FormField>
@@ -1828,7 +1828,7 @@ export function SuperAdminPortal({
                 <strong>Academy:</strong> {createdInviteResult.academyName}
               </p>
               <p>
-                <strong>Subdomain:</strong> {createdInviteResult.subdomain}.theonesolutions.app
+                <strong>Subdomain:</strong> {createdInviteResult.subdomain}.acadex.edu
               </p>
               <p>
                 <strong>Locked Email:</strong> {createdInviteResult.email}
@@ -1861,7 +1861,7 @@ export function SuperAdminPortal({
                     const msg = [
                       `Welcome to ACADEX.edu`,
                       `Academy: ${createdInviteResult.academyName}`,
-                      `Assigned Subdomain: ${createdInviteResult.subdomain}.theonesolutions.app`,
+                      `Assigned Subdomain: ${createdInviteResult.subdomain}.acadex.edu`,
                       `Registered Email: ${createdInviteResult.email}`,
                       `Invitation Link: ${createdInviteResult.inviteUrl}`,
                     ].join('\n');
@@ -1960,7 +1960,7 @@ export function SuperAdminPortal({
           <div className="space-y-4">
             <p className="text-sm text-ink-secondary">
               {confirmDecision.action === 'approve'
-                ? `Finalizing approval will activate @${confirmDecision.row.submittedUsername} for ${confirmDecision.row.academyName} (${confirmDecision.row.subdomain}.theonesolutions.app).`
+                ? `Finalizing approval will activate @${confirmDecision.row.submittedUsername} for ${confirmDecision.row.academyName} (${confirmDecision.row.subdomain}.acadex.edu).`
                 : `Rejecting will keep ${confirmDecision.row.academyName} deactivated and prevent sign-in.`}
             </p>
             <FormField label="Review Notes (optional)">
