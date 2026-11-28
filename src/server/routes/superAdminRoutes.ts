@@ -73,7 +73,7 @@ superAdminRouter.get('/super-admin/overview', (_req, res) => {
   });
 });
 
-superAdminRouter.get('/super-admin/plans', (_req, res) => {
+superAdminRouter.get('/super-admin/plans', (_req, res) => { const cnt=(db.prepare('SELECT COUNT(*) as c FROM subscription_plans').get() as any)?.c||0; if(cnt===0){ const ins=db.prepare('INSERT INTO subscription_plans (id,code,name,max_students,max_teachers,price_monthly,features_json,is_active) VALUES (?,?,?,?,?,?,?,1)'); ins.run('plan-starter','starter','Starter Plan',150,15,29,'[]'); ins.run('plan-growth','growth','Growth Plan',500,50,79,'[]'); ins.run('plan-enterprise','enterprise','Enterprise Plan',5000,500,199,'[]'); }
   const plans = db.prepare('SELECT * FROM subscription_plans WHERE is_active = 1 ORDER BY price_monthly ASC').all() as Array<
     Record<string, any>
   >;
