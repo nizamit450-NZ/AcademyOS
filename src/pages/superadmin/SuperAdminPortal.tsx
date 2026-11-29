@@ -703,14 +703,14 @@ export function SuperAdminPortal({
       <div className="flex h-[var(--topbar-height)] items-center justify-between px-4 border-b border-sidebar-border">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
-            src="/logo.png"
+            src="/favicon.png"
             alt="ACADEX"
-            className="h-8 w-8 shrink-0 rounded-[var(--radius-md)] object-contain bg-black p-0.5"
+            className="h-8 w-8 shrink-0 rounded-[var(--radius-md)] object-contain bg-[#13294b] p-0.5 shadow-sm"
           />
           {!sidebarCollapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">ACADEX.edu</p>
-              <p className="text-[11px] text-sidebar-muted truncate">Super Admin</p>
+              <p className="text-sm font-bold tracking-tight truncate">ACADEX</p>
+              <p className="text-[11px] text-sidebar-muted truncate">The Digital Studio</p>
             </div>
           )}
         </div>

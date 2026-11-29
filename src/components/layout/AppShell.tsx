@@ -219,9 +219,9 @@ export function AppShell({
             />
           ) : (
             <img
-              src="/logo.png"
+              src="/favicon.png"
               alt={`${displayName} logo`}
-              className="h-8 w-8 shrink-0 rounded-[var(--radius-md)] object-contain bg-black p-0.5"
+              className="h-8 w-8 shrink-0 rounded-[var(--radius-md)] object-contain bg-[#13294b] p-0.5"
             />
           )}
           {(!collapsed || isMobile) && (
@@ -282,7 +282,7 @@ export function AppShell({
               <p className="text-xs font-semibold text-ink truncate">{user?.fullName}</p>
               <p className="text-[11px] text-ink-muted truncate">{user?.email}</p>
               <p className="text-[11px] text-ink-muted font-mono truncate mt-0.5">
-                {tenant?.slug}.theonesolutions.app
+                {tenant?.slug}.acadex.app
               </p>
             </div>
             <button

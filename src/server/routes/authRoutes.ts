@@ -1,7 +1,12 @@
 import express from 'express';
 import { createSession, destroySession, logAudit, resolveAuthContext } from '../auth.ts';
 import { db, generateSecureToken, hashPassword, hashToken, nowIso, uid, verifyPassword } from '../db.ts';
-import { dispatchEmail, isSmtpConfigured } from '../email.ts';
+import {
+  dispatchEmail,
+  isSmtpConfigured,
+  sendAdminNewRegistrationAlertEmail,
+  sendTenantRegistrationConfirmationEmail,
+} from '../email.ts';
 import { getTenantBundle } from '../serializers.ts';
 
 export const authRouter = express.Router();
@@ -621,7 +626,7 @@ authRouter.get('/invitations/verify', (req, res) => {
   });
 });
 
-authRouter.post('/invitations/accept', (req, res) => {
+authRouter.post('/invitations/accept', async (req, res) => {
   const rawToken = String(req.body?.token || '').trim();
   const emailConfirm = String(req.body?.email || '').trim().toLowerCase();
   const fullName = String(req.body?.fullName || '').trim();
@@ -763,6 +768,7 @@ authRouter.post('/invitations/accept', (req, res) => {
       return {
         ok: true,
         status: 'pending_approval',
+        tenantId: invite.tenant_id,
         academyName: invite.academy_name,
         subdomain: invite.subdomain,
       };
@@ -773,7 +779,44 @@ authRouter.post('/invitations/accept', (req, res) => {
       return;
     }
 
-    res.json(result);
+    const proto = req.get('x-forwarded-proto') || req.protocol;
+    const baseUrl = process.env.APP_URL?.trim() || `${proto}://${req.get('host')}`;
+
+    // 1. Send confirmation email to applicant
+    let userDispatch = null;
+    try {
+      userDispatch = await sendTenantRegistrationConfirmationEmail({
+        tenantId: result.tenantId,
+        academyName: result.academyName,
+        subdomain: result.subdomain,
+        toEmail: emailConfirm,
+        fullName,
+        username,
+      });
+    } catch (mailErr) {
+      console.warn('[Email] User confirmation email warning:', mailErr);
+    }
+
+    // 2. Send notification email to Super Admin
+    try {
+      const superAdminEmail = (process.env.ADMIN_EMAIL || 'nizamit450@gmail.com').trim();
+      await sendAdminNewRegistrationAlertEmail({
+        superAdminEmail,
+        academyName: result.academyName,
+        subdomain: result.subdomain,
+        applicantName: fullName,
+        applicantEmail: emailConfirm,
+        username,
+        reviewUrl: `${baseUrl}/admin`,
+      });
+    } catch (mailErr) {
+      console.warn('[Email] Admin notification warning:', mailErr);
+    }
+
+    res.json({
+      ...result,
+      emailDispatch: userDispatch,
+    });
   } catch (err) {
     console.error('Invitation accept error:', err);
     res.status(500).json({ error: 'Unable to submit account setup. Please try again.' });

@@ -243,21 +243,15 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
     <div className="min-h-screen bg-canvas flex flex-col justify-center px-4 py-10">
       <div className="mx-auto w-full max-w-md">
         <Card padding="p-6 sm:p-8">
-          <div className="mb-6">
-            <div className="flex items-center gap-2.5 mb-3">
-              <img
-                src="/logo.png"
-                alt="ACADEX Logo"
-                className="h-9 w-9 shrink-0 rounded-[var(--radius-md)] object-contain bg-black p-1 shadow-sm"
-              />
-              <div>
-                <p className="text-sm font-semibold text-ink">ACADEX.edu</p>
-                <p className="text-xs text-ink-muted">Admin Portal</p>
-              </div>
-            </div>
-            <h1 className="text-xl font-semibold text-ink">Sign in to Admin Portal</h1>
-            <p className="mt-1 text-sm text-ink-muted">
-              Sign in with your authorized Gmail account or approved administrator credentials.
+          <div className="mb-6 flex flex-col items-center text-center">
+            <img
+              src="/logo_acadex.png"
+              alt="ACADEX — Institution Management System"
+              className="h-20 w-auto object-contain rounded-xl shadow-sm mb-3 bg-[#13294b] p-1.5"
+            />
+            <h1 className="text-xl font-bold text-ink tracking-tight">Sign in to ACADEX</h1>
+            <p className="mt-1 text-xs text-ink-muted">
+              Institution Management System · Developed by The Digital Studio
             </p>
           </div>
 
@@ -311,7 +305,7 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
                   className="rounded-r-none"
                 />
                 <span className="inline-flex items-center h-[40px] px-3 rounded-r-[var(--radius-md)] border border-l-0 border-border-hairline bg-surface-subtle text-xs text-ink-muted whitespace-nowrap">
-                  .theonesolutions.app
+                  .acadex.app
                 </span>
               </div>
             </FormField>

@@ -34,7 +34,7 @@ $appArgs = @(
     "--app=http://localhost:3000",
     "--window-size=1366,840",
     "--window-position=100,50",
-    "--app-id=academyos_desktop_app"
+    "--app-id=acadex_desktop_app"
 )
 
 if (Test-Path $chromePath) {

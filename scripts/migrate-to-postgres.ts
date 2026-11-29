@@ -30,8 +30,8 @@ const pool = new Pool({
 const PG_SCHEMA = `
   CREATE TABLE IF NOT EXISTS platform_settings (
     id TEXT PRIMARY KEY,
-    platform_name TEXT NOT NULL DEFAULT 'The One Solutions',
-    support_email TEXT NOT NULL DEFAULT 'support@theonesolutions.io',
+    platform_name TEXT NOT NULL DEFAULT 'ACADEX — Institution Management System',
+    support_email TEXT NOT NULL DEFAULT 'support@thedigitalstudio.io',
     allow_self_signup INTEGER NOT NULL DEFAULT 0,
     allow_google_login INTEGER NOT NULL DEFAULT 1,
     default_plan_id TEXT,

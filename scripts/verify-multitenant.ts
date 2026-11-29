@@ -1,7 +1,7 @@
 import { db, hashPassword, nowIso, uid } from '../src/server/db.ts';
 
 console.log('====================================================');
-console.log('ACADEMYOS — MULTI-TENANT ISOLATION VERIFICATION SUITE');
+console.log('ACADEX — MULTI-TENANT ISOLATION VERIFICATION SUITE');
 console.log('====================================================\n');
 
 const ts = nowIso();

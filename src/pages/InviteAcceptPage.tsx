@@ -101,12 +101,14 @@ export function InviteAcceptPage({
       <div className="mx-auto w-full max-w-lg">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] bg-brand text-brand-fg font-semibold text-sm">
-              OS
-            </div>
+            <img
+              src="/favicon.png"
+              alt="ACADEX"
+              className="h-9 w-9 shrink-0 rounded-lg object-contain bg-[#13294b] p-1 shadow-sm"
+            />
             <div>
-              <p className="text-sm font-semibold text-ink">ACADEX.edu</p>
-              <p className="text-xs text-ink-muted">Secure Academy Onboarding</p>
+              <p className="text-sm font-semibold text-ink">ACADEX</p>
+              <p className="text-xs text-ink-muted">Institution Management System</p>
             </div>
           </div>
           <Button variant="ghost" size="sm" onClick={onNavigateLogin}>
@@ -127,20 +129,20 @@ export function InviteAcceptPage({
             <div className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-warning-soft text-warning mb-4">
               <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h1 className="text-xl font-semibold text-ink">Setup Submitted — Awaiting Super Admin Approval</h1>
+            <h1 className="text-xl font-semibold text-ink">Registration Received — Confirmation Dispatched</h1>
             <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
               Your credentials for <strong>{submittedState.academyName}</strong> (
-              <span className="font-mono text-xs">{submittedState.subdomain}.theonesolutions.app</span>) have been
-              submitted securely.
+              <span className="font-mono text-xs">{submittedState.subdomain}.acadex.app</span>) have been
+              submitted securely. A registration confirmation email has been dispatched to your email address.
             </p>
             <div className="mt-4 rounded-[var(--radius-md)] border border-border-hairline bg-surface-subtle p-3.5 text-xs text-ink-secondary space-y-1.5">
               <div className="flex items-center gap-2 font-semibold text-ink">
                 <ShieldCheck className="h-4 w-4 text-brand" aria-hidden="true" />
-                <span>Account Not Yet Active</span>
+                <span>Pending Super Admin Activation</span>
               </div>
               <p>
-                An approval notification has been sent to the Super Admin. You will be able to sign in only after your
-                account is reviewed and approved.
+                An approval notification has been sent to the Super Admin. You will receive an activation email
+                with your direct login link once your academy account is verified and approved.
               </p>
             </div>
             <div className="mt-6">
@@ -164,11 +166,10 @@ export function InviteAcceptPage({
           </Card>
         ) : (
           <Card padding="p-6 sm:p-8">
-            <p className="text-xs font-semibold text-brand">Welcome to ACADEX.edu</p>
+            <p className="text-xs font-semibold text-brand">Welcome to ACADEX</p>
             <h1 className="mt-1 text-xl font-semibold text-ink">Complete your academy account setup</h1>
             <p className="mt-1 text-sm text-ink-muted">
-              Set your administrator username and password. Your account will require Super Admin approval before login
-              is enabled.
+              Set your administrator username and password. You will receive an email confirmation upon submission.
             </p>
 
             <div className="mt-4 rounded-[var(--radius-md)] border border-border-hairline bg-surface-subtle p-3.5 text-xs space-y-1.5">
@@ -178,7 +179,7 @@ export function InviteAcceptPage({
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-ink-muted">Assigned Subdomain</span>
-                <span className="font-mono text-ink">{invite.subdomain}.theonesolutions.app</span>
+                <span className="font-mono text-ink">{invite.subdomain}.acadex.app</span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-ink-muted">Invited Email</span>

@@ -455,6 +455,7 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
     username: result.username,
     approved: true,
     notes: reviewNotes,
+    loginUrl: `${getAppBaseUrl(req)}/login`,
     gmailAccessToken: extractGmailBearerToken(req),
     senderEmail: req.auth!.email,
   });

@@ -1,9 +1,10 @@
 @echo off
-title The One Solutions - AcademyOS (Production)
+title ACADEX — Institution Management System (Production)
 cd /d "%~dp0"
 set NODE_ENV=production
 echo ===================================================
-echo     The One Solutions - AcademyOS (Production)
+echo     ACADEX — Institution Management System
+echo           Developed by The Digital Studio
 echo ===================================================
 echo.
 echo Starting Production Server on http://localhost:3000 ...
