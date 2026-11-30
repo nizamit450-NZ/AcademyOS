@@ -207,13 +207,28 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
 
             <form onSubmit={handleConfirmReset} className="flex flex-col gap-4">
               <FormField label="New Password" htmlFor="new-pwd" required>
-                <Input
-                  id="new-pwd"
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
-                />
+                {(() => {
+  const [showPwd, setShowPwd] = React.useState(false);
+  return (
+    <div className="flex items-center">
+      <Input
+        id="new-pwd"
+        type={showPwd ? "text" : "password"}
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+        placeholder="Minimum 8 characters"
+      />
+      <button
+        type="button"
+        onClick={() => setShowPwd(!showPwd)}
+        className="ml-2 text-sm"
+        aria-label="Toggle password visibility"
+      >
+        {showPwd ? "🙈" : "👁️"}
+      </button>
+    </div>
+  );
+})()}
               </FormField>
               <FormField label="Confirm Password" htmlFor="confirm-pwd" required>
                 <Input
