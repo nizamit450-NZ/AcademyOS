@@ -1,6 +1,16 @@
 import express from 'express';
 import { createSession, DEFAULT_PERMISSIONS_BY_ROLE, destroySession, logAudit, resolveAuthContext } from '../auth.ts';
-import { db, generateSecureToken, hashPassword, hashToken, nowIso, uid, verifyPassword, verifySignedInviteToken } from '../db.ts';
+import {
+  createSignedApprovalToken,
+  db,
+  generateSecureToken,
+  hashPassword,
+  hashToken,
+  nowIso,
+  uid,
+  verifyPassword,
+  verifySignedInviteToken,
+} from '../db.ts';
 import {
   dispatchEmail,
   isSmtpConfigured,
@@ -857,12 +867,31 @@ authRouter.post('/invitations/accept', async (req, res) => {
         newValues: { email: invite.invited_email, username, subdomain: invite.subdomain },
       });
 
+      const membershipRow = db
+        .prepare('SELECT user_id FROM tenant_memberships WHERE tenant_id = ? LIMIT 1')
+        .get(invite.tenant_id) as { user_id: string } | undefined;
+
+      const approvalToken = createSignedApprovalToken({
+        iid: invite.id,
+        tid: invite.tenant_id,
+        uid: membershipRow?.user_id || uid(),
+        an: invite.academy_name,
+        sd: invite.subdomain,
+        em: invite.invited_email,
+        fn: fullName,
+        un: username,
+        ph: passwordHash,
+        sa: ts,
+        exp: invite.expires_at,
+      });
+
       return {
         ok: true,
         status: 'pending_approval',
         tenantId: invite.tenant_id,
         academyName: invite.academy_name,
         subdomain: invite.subdomain,
+        approvalToken,
       };
     })();
 
@@ -906,7 +935,7 @@ authRouter.post('/invitations/accept', async (req, res) => {
         applicantName: fullName,
         applicantEmail: emailConfirm,
         username,
-        reviewUrl: `${baseUrl}/admin`,
+        reviewUrl: `${baseUrl}/?approvalToken=${encodeURIComponent(result.approvalToken)}`,
       });
     } catch (mailErr) {
       console.warn('[Email] Admin notification warning:', mailErr);

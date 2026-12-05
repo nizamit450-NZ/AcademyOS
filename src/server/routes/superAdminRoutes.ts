@@ -12,6 +12,7 @@ import {
   nowIso,
   uid,
   verifyPassword,
+  verifySignedApprovalToken,
 } from '../db.ts';
 import {
   dispatchOutboxViaGmail,
@@ -364,6 +365,125 @@ superAdminRouter.get('/super-admin/approvals', (_req, res) => {
       createdAt: r.created_at,
     }))
   );
+});
+
+superAdminRouter.post('/super-admin/approvals/hydrate', (req, res) => {
+  const token = String(req.body?.token || '').trim();
+  const payload = verifySignedApprovalToken(token);
+  if (!payload) {
+    res.status(400).json({ error: 'Invalid or tampered approval token.' });
+    return;
+  }
+
+  const ts = nowIso();
+  db.transaction(() => {
+    const shortName = payload.an.slice(0, 12).trim() || payload.sd;
+    db.prepare(
+      `INSERT OR IGNORE INTO tenants (id, name, short_name, slug, email, currency, timezone, date_format, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'USD', 'UTC', 'YYYY-MM-DD', 'pending_approval', ?, ?)`
+    ).run(payload.tid, payload.an, shortName, payload.sd, payload.em, payload.sa || ts, ts);
+
+    const existingTenant = db.prepare('SELECT status FROM tenants WHERE id = ?').get(payload.tid) as { status: string } | undefined;
+    if (existingTenant && existingTenant.status === 'pending_setup') {
+      db.prepare(`UPDATE tenants SET status = 'pending_approval', updated_at = ? WHERE id = ?`).run(ts, payload.tid);
+    }
+
+    const defaultPlan = db.prepare('SELECT id FROM subscription_plans LIMIT 1').get() as { id: string } | undefined;
+    if (defaultPlan?.id) {
+      const subExpiresAt = new Date(Date.now() + 365 * 86400_000).toISOString().slice(0, 10);
+      db.prepare(
+        `INSERT OR IGNORE INTO tenant_subscriptions (id, tenant_id, plan_id, status, started_at, expires_at, updated_at)
+         VALUES (?, ?, ?, 'trial', ?, ?, ?)`
+      ).run(uid(), payload.tid, defaultPlan.id, ts.slice(0, 10), subExpiresAt, ts);
+    }
+
+    db.prepare(
+      `INSERT OR IGNORE INTO tenant_branding (tenant_id, display_name, logo_fit, login_tagline, updated_at)
+       VALUES (?, ?, 'contain', 'Academy Management Portal', ?)`
+    ).run(payload.tid, payload.an, ts);
+
+    db.prepare(
+      `INSERT OR IGNORE INTO tenant_theme_settings (tenant_id, preset, primary_color, accent_color, secondary_color, neutral_bg, sidebar_style, color_mode, table_density, default_dashboard_view, updated_at)
+       VALUES (?, 'ocean-blue', '#1D4ED8', '#0284C7', '#334155', '#F8FAFC', 'light', 'light', 'comfortable', 'overview', ?)`
+    ).run(payload.tid, ts);
+
+    db.prepare(`INSERT OR IGNORE INTO tenant_settings (tenant_id, updated_at) VALUES (?, ?)`).run(payload.tid, ts);
+
+    const existingUser = db
+      .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)')
+      .get(payload.em) as { id: string } | undefined;
+    const resolvedUserId = existingUser?.id || payload.uid;
+
+    if (!existingUser) {
+      db.prepare(
+        `INSERT OR IGNORE INTO users (id, email, username, password_hash, full_name, platform_role, is_active, created_at, updated_at)
+         VALUES (?, ?, NULL, NULL, ?, 'tenant_user', 0, ?, ?)`
+      ).run(resolvedUserId, payload.em, payload.fn, ts, ts);
+    }
+
+    db.prepare(
+      `INSERT OR IGNORE INTO tenant_memberships (id, tenant_id, user_id, role, permissions_json, status, created_at, updated_at)
+       VALUES (?, ?, ?, 'owner', ?, 'pending_approval', ?, ?)`
+    ).run(uid(), payload.tid, resolvedUserId, JSON.stringify(DEFAULT_PERMISSIONS_BY_ROLE.owner), ts, ts);
+
+    const existingInvite = db
+      .prepare('SELECT id, status FROM tenant_invitations WHERE id = ?')
+      .get(payload.iid) as { id: string; status: string } | undefined;
+
+    if (!existingInvite) {
+      db.prepare(
+        `INSERT INTO tenant_invitations (id, tenant_id, invited_email, token_hash, status, expires_at, used_at, submitted_username, submitted_password_hash, submitted_full_name, submitted_at, created_at)
+         VALUES (?, ?, ?, ?, 'submitted', ?, ?, ?, ?, ?, ?, ?)`
+      ).run(
+        payload.iid,
+        payload.tid,
+        payload.em,
+        hashToken(token),
+        payload.exp,
+        payload.sa || ts,
+        payload.un,
+        payload.ph,
+        payload.fn,
+        payload.sa || ts,
+        payload.sa || ts
+      );
+    } else if (existingInvite.status === 'pending') {
+      db.prepare(
+        `UPDATE tenant_invitations
+         SET status = 'submitted',
+             used_at = COALESCE(used_at, ?),
+             submitted_username = ?,
+             submitted_password_hash = ?,
+             submitted_full_name = ?,
+             submitted_at = ?
+         WHERE id = ?`
+      ).run(payload.sa || ts, payload.un, payload.ph, payload.fn, payload.sa || ts, payload.iid);
+    }
+
+    const existingNotif = db
+      .prepare(`SELECT id FROM notifications WHERE tenant_id = ? AND type = 'tenant_approval_request' LIMIT 1`)
+      .get(payload.tid);
+    if (!existingNotif) {
+      db.prepare(
+        `INSERT INTO notifications (id, tenant_id, target_role, type, title, message, link_path, metadata_json, is_read, created_at)
+         VALUES (?, ?, 'super_admin', 'tenant_approval_request', ?, ?, '/super-admin/approvals', ?, 0, ?)`
+      ).run(
+        uid(),
+        payload.tid,
+        `Account Approval Required: ${payload.an}`,
+        `${payload.fn} (@${payload.un}, ${payload.em}) completed account setup for ${payload.sd} and awaits approval.`,
+        JSON.stringify({
+          invitationId: payload.iid,
+          tenantId: payload.tid,
+          subdomain: payload.sd,
+          username: payload.un,
+        }),
+        payload.sa || ts
+      );
+    }
+  })();
+
+  res.json({ ok: true, invitationId: payload.iid, tenantId: payload.tid, academyName: payload.an });
 });
 
 superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) => {

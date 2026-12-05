@@ -274,6 +274,23 @@ export function SuperAdminPortal({
   }, [pushToast]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const approvalToken = params.get('approvalToken');
+    if (approvalToken) {
+      window.history.replaceState({}, '', '/');
+      api
+        .post('/api/super-admin/approvals/hydrate', { token: approvalToken })
+        .then(() => {
+          setSection('approvals');
+        })
+        .catch(() => {
+          // ignore invalid/expired token and load normal portal
+        })
+        .finally(() => {
+          loadAll();
+        });
+      return;
+    }
     loadAll();
   }, [loadAll]);
 

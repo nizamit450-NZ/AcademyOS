@@ -85,14 +85,28 @@ function getInviteSigningSecret(): string {
   );
 }
 
-export function createSignedInviteToken(payload: SignedInvitePayload): string {
-  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  const sig = crypto.createHmac('sha256', getInviteSigningSecret()).update(encoded).digest('base64url');
-  return `inv1.${encoded}.${sig}`;
+export interface SignedApprovalPayload {
+  iid: string;
+  tid: string;
+  uid: string;
+  an: string;
+  sd: string;
+  em: string;
+  fn: string;
+  un: string;
+  ph: string;
+  sa: string;
+  exp: string;
 }
 
-export function verifySignedInviteToken(token: string): SignedInvitePayload | null {
-  if (!token.startsWith('inv1.')) return null;
+function signTokenPayload(prefix: string, payload: object): string {
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getInviteSigningSecret()).update(encoded).digest('base64url');
+  return `${prefix}.${encoded}.${sig}`;
+}
+
+function verifyTokenPayload<T>(prefix: string, token: string): T | null {
+  if (!token.startsWith(`${prefix}.`)) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [, encoded, sig] = parts;
@@ -104,14 +118,34 @@ export function verifySignedInviteToken(token: string): SignedInvitePayload | nu
     return null;
   }
   try {
-    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SignedInvitePayload;
-    if (!parsed?.iid || !parsed?.tid || !parsed?.uid || !parsed?.an || !parsed?.sd || !parsed?.em || !parsed?.exp) {
-      return null;
-    }
-    return parsed;
+    return JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as T;
   } catch {
     return null;
   }
+}
+
+export function createSignedInviteToken(payload: SignedInvitePayload): string {
+  return signTokenPayload('inv1', payload);
+}
+
+export function verifySignedInviteToken(token: string): SignedInvitePayload | null {
+  const parsed = verifyTokenPayload<SignedInvitePayload>('inv1', token);
+  if (!parsed?.iid || !parsed?.tid || !parsed?.uid || !parsed?.an || !parsed?.sd || !parsed?.em || !parsed?.exp) {
+    return null;
+  }
+  return parsed;
+}
+
+export function createSignedApprovalToken(payload: SignedApprovalPayload): string {
+  return signTokenPayload('apr1', payload);
+}
+
+export function verifySignedApprovalToken(token: string): SignedApprovalPayload | null {
+  const parsed = verifyTokenPayload<SignedApprovalPayload>('apr1', token);
+  if (!parsed?.iid || !parsed?.tid || !parsed?.uid || !parsed?.an || !parsed?.sd || !parsed?.em || !parsed?.fn || !parsed?.un || !parsed?.ph) {
+    return null;
+  }
+  return parsed;
 }
 
 export function initSchema(): void {
