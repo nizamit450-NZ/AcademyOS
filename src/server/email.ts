@@ -32,6 +32,14 @@ export interface ResolvedSmtpConfig {
   configured: boolean;
 }
 
+function normalizeSmtpHost(raw: string): string {
+  let cleaned = raw.trim().replace(/^(?:[a-zA-Z]+:)?\/\//, '').split('/')[0].trim();
+  if (cleaned.toLowerCase() === 'gmail.com') {
+    cleaned = 'smtp.gmail.com';
+  }
+  return cleaned;
+}
+
 export function resolveSmtpConfig(): ResolvedSmtpConfig {
   let row:
     | {
@@ -50,7 +58,7 @@ export function resolveSmtpConfig(): ResolvedSmtpConfig {
     row = undefined;
   }
 
-  const host = (row?.smtp_host || process.env.SMTP_HOST || '').trim();
+  const host = normalizeSmtpHost(row?.smtp_host || process.env.SMTP_HOST || '');
   const portRaw = Number(row?.smtp_host ? row?.smtp_port : process.env.SMTP_PORT || 465);
   const port = Number.isFinite(portRaw) && portRaw >= 1 && portRaw <= 65535 ? Math.round(portRaw) : 465;
   const user = (row?.smtp_user || process.env.SMTP_USER || '').trim();
