@@ -66,6 +66,54 @@ export function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+export interface SignedInvitePayload {
+  iid: string;
+  tid: string;
+  uid: string;
+  an: string;
+  sd: string;
+  em: string;
+  exp: string;
+}
+
+function getInviteSigningSecret(): string {
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.SMTP_PASS ||
+    process.env.ADMIN_EMAIL ||
+    'acadex-digital-studio-invite-secret-v1'
+  );
+}
+
+export function createSignedInviteToken(payload: SignedInvitePayload): string {
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getInviteSigningSecret()).update(encoded).digest('base64url');
+  return `inv1.${encoded}.${sig}`;
+}
+
+export function verifySignedInviteToken(token: string): SignedInvitePayload | null {
+  if (!token.startsWith('inv1.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, encoded, sig] = parts;
+  if (!encoded || !sig) return null;
+  const expected = crypto.createHmac('sha256', getInviteSigningSecret()).update(encoded).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SignedInvitePayload;
+    if (!parsed?.iid || !parsed?.tid || !parsed?.uid || !parsed?.an || !parsed?.sd || !parsed?.em || !parsed?.exp) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function initSchema(): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS platform_settings (

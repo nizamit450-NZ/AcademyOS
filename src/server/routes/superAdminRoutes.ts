@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { DEFAULT_PERMISSIONS_BY_ROLE, logAudit, requireSuperAdmin } from '../auth.ts';
 import {
   createDatabaseSnapshot,
+  createSignedInviteToken,
   db,
   generateSecureToken,
   getDatabaseStats,
@@ -188,10 +189,18 @@ superAdminRouter.post('/super-admin/tenants', async (req, res) => {
   const tenantId = uid();
   const userId = uid();
   const invitationId = uid();
-  const rawToken = generateSecureToken();
-  const tokenHash = hashToken(rawToken);
   const ts = nowIso();
   const inviteExpiresAt = new Date(Date.now() + 72 * 3600_000).toISOString();
+  const rawToken = createSignedInviteToken({
+    iid: invitationId,
+    tid: tenantId,
+    uid: userId,
+    an: academyName,
+    sd: subdomain,
+    em: email,
+    exp: inviteExpiresAt,
+  });
+  const tokenHash = hashToken(rawToken);
   const subExpiresAt = expiresAtInput || new Date(Date.now() + 365 * 86400_000).toISOString().slice(0, 10);
 
   db.transaction(() => {
@@ -553,10 +562,21 @@ superAdminRouter.post('/super-admin/tenants/:id/resend-invite', async (req, res)
     return;
   }
 
-  const rawToken = generateSecureToken();
   const expiresAt = new Date(Date.now() + 72 * 3600_000).toISOString();
   const ts = nowIso();
   const invitationId = uid();
+  const membership = db
+    .prepare('SELECT user_id FROM tenant_memberships WHERE tenant_id = ? LIMIT 1')
+    .get(id) as { user_id: string } | undefined;
+  const rawToken = createSignedInviteToken({
+    iid: invitationId,
+    tid: id,
+    uid: membership?.user_id || uid(),
+    an: tenant.name,
+    sd: tenant.slug,
+    em: tenant.email,
+    exp: expiresAt,
+  });
 
   db.transaction(() => {
     db.prepare(`UPDATE tenant_invitations SET status = 'revoked' WHERE tenant_id = ? AND status = 'pending'`).run(id);

@@ -1,6 +1,6 @@
 import express from 'express';
-import { createSession, destroySession, logAudit, resolveAuthContext } from '../auth.ts';
-import { db, generateSecureToken, hashPassword, hashToken, nowIso, uid, verifyPassword } from '../db.ts';
+import { createSession, DEFAULT_PERMISSIONS_BY_ROLE, destroySession, logAudit, resolveAuthContext } from '../auth.ts';
+import { db, generateSecureToken, hashPassword, hashToken, nowIso, uid, verifyPassword, verifySignedInviteToken } from '../db.ts';
 import {
   dispatchEmail,
   isSmtpConfigured,
@@ -588,7 +588,22 @@ authRouter.get('/invitations/verify', (req, res) => {
     | undefined;
 
   if (!invite) {
-    res.status(404).json({ valid: false, error: 'This invitation link is invalid.' });
+    const signed = verifySignedInviteToken(rawToken);
+    if (!signed) {
+      res.status(404).json({ valid: false, error: 'This invitation link is invalid.' });
+      return;
+    }
+    if (new Date(signed.exp).getTime() < Date.now()) {
+      res.status(410).json({ valid: false, status: 'expired', error: 'This invitation link has expired.' });
+      return;
+    }
+    res.json({
+      valid: true,
+      academyName: signed.an,
+      subdomain: signed.sd,
+      invitedEmail: signed.em,
+      expiresAt: signed.exp,
+    });
     return;
   }
 
@@ -662,7 +677,7 @@ authRouter.post('/invitations/accept', async (req, res) => {
 
   try {
     const result = db.transaction(() => {
-      const invite = db
+      let invite = db
         .prepare(
           `SELECT i.id, i.tenant_id, i.invited_email, i.status, i.expires_at, i.used_at,
                   t.name as academy_name, t.slug as subdomain
@@ -684,7 +699,77 @@ authRouter.post('/invitations/accept', async (req, res) => {
         | undefined;
 
       if (!invite) {
-        return { error: 'Invitation link is invalid.', code: 404 };
+        const signed = verifySignedInviteToken(rawToken);
+        if (!signed) {
+          return { error: 'Invitation link is invalid.', code: 404 };
+        }
+        if (new Date(signed.exp).getTime() < Date.now()) {
+          return { error: 'This invitation link has expired.', code: 410 };
+        }
+
+        // Hydrate tenant/user/membership/invitation on fresh serverless instances
+        const shortName = signed.an.slice(0, 12).trim() || signed.sd;
+        db.prepare(
+          `INSERT OR IGNORE INTO tenants (id, name, short_name, slug, email, currency, timezone, date_format, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'USD', 'UTC', 'YYYY-MM-DD', 'pending_setup', ?, ?)`
+        ).run(signed.tid, signed.an, shortName, signed.sd, signed.em, ts, ts);
+
+        const defaultPlan = db.prepare('SELECT id FROM subscription_plans LIMIT 1').get() as { id: string } | undefined;
+        if (defaultPlan?.id) {
+          const subExpiresAt = new Date(Date.now() + 365 * 86400_000).toISOString().slice(0, 10);
+          db.prepare(
+            `INSERT OR IGNORE INTO tenant_subscriptions (id, tenant_id, plan_id, status, started_at, expires_at, updated_at)
+             VALUES (?, ?, ?, 'trial', ?, ?, ?)`
+          ).run(uid(), signed.tid, defaultPlan.id, ts.slice(0, 10), subExpiresAt, ts);
+        }
+
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_branding (tenant_id, display_name, logo_fit, login_tagline, updated_at)
+           VALUES (?, ?, 'contain', 'Academy Management Portal', ?)`
+        ).run(signed.tid, signed.an, ts);
+
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_theme_settings (tenant_id, preset, primary_color, accent_color, secondary_color, neutral_bg, sidebar_style, color_mode, table_density, default_dashboard_view, updated_at)
+           VALUES (?, 'ocean-blue', '#1D4ED8', '#0284C7', '#334155', '#F8FAFC', 'light', 'light', 'comfortable', 'overview', ?)`
+        ).run(signed.tid, ts);
+
+        db.prepare(`INSERT OR IGNORE INTO tenant_settings (tenant_id, updated_at) VALUES (?, ?)`).run(signed.tid, ts);
+
+        const existingUser = db
+          .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)')
+          .get(signed.em) as { id: string } | undefined;
+        const resolvedUserId = existingUser?.id || signed.uid;
+
+        if (!existingUser) {
+          db.prepare(
+            `INSERT OR IGNORE INTO users (id, email, username, password_hash, full_name, platform_role, is_active, created_at, updated_at)
+             VALUES (?, ?, NULL, NULL, ?, 'tenant_user', 0, ?, ?)`
+          ).run(resolvedUserId, signed.em, `${signed.an} Admin`, ts, ts);
+        }
+
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_memberships (id, tenant_id, user_id, role, permissions_json, status, created_at, updated_at)
+           VALUES (?, ?, ?, 'owner', ?, 'invited', ?, ?)`
+        ).run(uid(), signed.tid, resolvedUserId, JSON.stringify(DEFAULT_PERMISSIONS_BY_ROLE.owner), ts, ts);
+
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_invitations (id, tenant_id, invited_email, token_hash, status, expires_at, created_at)
+           VALUES (?, ?, ?, ?, 'pending', ?, ?)`
+        ).run(signed.iid, signed.tid, signed.em, tokenHash, signed.exp, ts);
+
+        invite = db
+          .prepare(
+            `SELECT i.id, i.tenant_id, i.invited_email, i.status, i.expires_at, i.used_at,
+                    t.name as academy_name, t.slug as subdomain
+             FROM tenant_invitations i
+             JOIN tenants t ON t.id = i.tenant_id
+             WHERE i.token_hash = ?`
+          )
+          .get(tokenHash) as typeof invite;
+
+        if (!invite) {
+          return { error: 'Invitation link is invalid.', code: 404 };
+        }
       }
 
       if (invite.used_at || invite.status !== 'pending') {
