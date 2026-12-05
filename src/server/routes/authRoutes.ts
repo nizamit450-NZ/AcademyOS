@@ -465,9 +465,16 @@ authRouter.post('/auth/password-reset-request', async (req, res) => {
        VALUES (?, ?, ?, ?, ?)`
     ).run(uid(), user.id, tokenHash, expiresAt, ts);
 
+    const configuredAppUrl = process.env.APP_URL?.trim();
+    const useConfigured = configuredAppUrl && configuredAppUrl !== 'MY_APP_URL' && !(process.env.VERCEL && configuredAppUrl.includes('localhost'));
+    const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
     const proto = req.get('x-forwarded-proto') || req.protocol;
-    const baseUrl = process.env.APP_URL?.trim() || `${proto}://${req.get('host')}`;
-    const resetUrl = `${baseUrl.replace(/\/$/, '')}/reset-password?token=${rawToken}`;
+    const baseUrl = useConfigured
+      ? configuredAppUrl.replace(/\/$/, '')
+      : vercelProdUrl
+        ? `https://${vercelProdUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}`
+        : `${proto}://${req.get('host')}`;
+    const resetUrl = `${baseUrl}/reset-password?token=${rawToken}`;
 
     const dispatchResult = await dispatchEmail({
       tenantId: null,
@@ -779,8 +786,15 @@ authRouter.post('/invitations/accept', async (req, res) => {
       return;
     }
 
+    const configuredAppUrl = process.env.APP_URL?.trim();
+    const useConfigured = configuredAppUrl && configuredAppUrl !== 'MY_APP_URL' && !(process.env.VERCEL && configuredAppUrl.includes('localhost'));
+    const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
     const proto = req.get('x-forwarded-proto') || req.protocol;
-    const baseUrl = process.env.APP_URL?.trim() || `${proto}://${req.get('host')}`;
+    const baseUrl = useConfigured
+      ? configuredAppUrl.replace(/\/$/, '')
+      : vercelProdUrl
+        ? `https://${vercelProdUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}`
+        : `${proto}://${req.get('host')}`;
 
     // 1. Send confirmation email to applicant
     let userDispatch = null;

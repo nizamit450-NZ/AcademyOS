@@ -456,7 +456,7 @@ export async function sendTenantInvitationEmail(params: {
 }): Promise<EmailDispatchResult> {
   const subject = `Welcome to ACADEX — Set up ${params.academyName}`;
   const expiresLabel = new Date(params.expiresAt).toUTCString();
-  const fullSubdomain = `${params.subdomain}.acadex.app`;
+  const fullSubdomain = params.subdomain;
 
   const textBody = [
     'Welcome to ACADEX — Institution Management System',
@@ -524,7 +524,7 @@ export async function sendTenantRegistrationConfirmationEmail(params: {
   username: string;
 }): Promise<EmailDispatchResult> {
   const subject = `Registration Received — ACADEX Institution Management System (${params.academyName})`;
-  const fullSubdomain = `${params.subdomain}.acadex.app`;
+  const fullSubdomain = params.subdomain;
 
   const textBody = [
     `Hello ${params.fullName},`,
@@ -643,7 +643,7 @@ export async function sendTenantApprovalEmail(params: {
   gmailAccessToken?: string;
   senderEmail?: string;
 }): Promise<EmailDispatchResult> {
-  const fullSubdomain = `${params.subdomain}.acadex.app`;
+  const fullSubdomain = params.subdomain;
   const subject = params.approved
     ? `Account Approved — Welcome to ACADEX (${params.academyName})`
     : `Update on your ${params.academyName} setup request`;

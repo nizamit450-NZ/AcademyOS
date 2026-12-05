@@ -35,8 +35,13 @@ superAdminRouter.use('/super-admin', requireSuperAdmin);
 
 function getAppBaseUrl(req: express.Request): string {
   const configured = process.env.APP_URL?.trim();
-  if (configured && configured !== 'MY_APP_URL') {
+  const isLocalConfigured = !configured || configured === 'MY_APP_URL' || (Boolean(process.env.VERCEL) && configured.includes('localhost'));
+  if (!isLocalConfigured && configured) {
     return configured.replace(/\/$/, '');
+  }
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProdUrl) {
+    return `https://${vercelProdUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
   }
   const proto = req.get('x-forwarded-proto') || req.protocol;
   return `${proto}://${req.get('host')}`;
