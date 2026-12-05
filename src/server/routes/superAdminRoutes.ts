@@ -483,7 +483,29 @@ superAdminRouter.post('/super-admin/approvals/hydrate', (req, res) => {
     }
   })();
 
-  res.json({ ok: true, invitationId: payload.iid, tenantId: payload.tid, academyName: payload.an });
+  res.json({
+    ok: true,
+    invitationId: payload.iid,
+    tenantId: payload.tid,
+    academyName: payload.an,
+    approval: {
+      id: payload.iid,
+      tenantId: payload.tid,
+      academyName: payload.an,
+      subdomain: payload.sd,
+      tenantStatus: 'pending_approval',
+      invitedEmail: payload.em,
+      status: 'submitted',
+      expiresAt: payload.exp,
+      usedAt: payload.sa || ts,
+      submittedUsername: payload.un,
+      submittedFullName: payload.fn,
+      submittedAt: payload.sa || ts,
+      reviewedAt: null,
+      reviewNotes: null,
+      createdAt: payload.sa || ts,
+    },
+  });
 });
 
 superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) => {

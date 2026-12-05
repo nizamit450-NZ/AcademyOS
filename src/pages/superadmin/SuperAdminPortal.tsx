@@ -222,6 +222,7 @@ export function SuperAdminPortal({
   const [exportingBackup, setExportingBackup] = useState(false);
   const [restoringBackup, setRestoringBackup] = useState(false);
   const restoreFileInputRef = useRef<HTMLInputElement>(null);
+  const hydratedApprovalRef = useRef<ApprovalRow | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -240,7 +241,12 @@ export function SuperAdminPortal({
 
       setOverview(ov);
       setTenants(tn);
-      setApprovals(ap);
+      const hydrated = hydratedApprovalRef.current;
+      setApprovals(
+        hydrated && !ap.some((a) => a.id === hydrated.id)
+          ? [hydrated, ...ap]
+          : ap
+      );
       setPlans(pl && pl.length > 0 ? pl : [{ id: 'plan-starter', code: 'starter', name: 'Starter Plan', maxStudents: 150, maxTeachers: 15, priceMonthly: 29 }, { id: 'plan-growth', code: 'growth', name: 'Growth Plan', maxStudents: 500, maxTeachers: 50, priceMonthly: 79 }, { id: 'plan-enterprise', code: 'enterprise', name: 'Enterprise Plan', maxStudents: 5000, maxTeachers: 500, priceMonthly: 199 }]);
       setOutbox(ob);
       setAuditLogs(au);
@@ -279,9 +285,13 @@ export function SuperAdminPortal({
     if (approvalToken) {
       window.history.replaceState({}, '', '/');
       api
-        .post('/api/super-admin/approvals/hydrate', { token: approvalToken })
-        .then(() => {
+        .post<{ ok: boolean; approval?: ApprovalRow }>('/api/super-admin/approvals/hydrate', { token: approvalToken })
+        .then((res) => {
           setSection('approvals');
+          if (res?.approval) {
+            hydratedApprovalRef.current = res.approval;
+            setApprovals((prev) => (prev.some((a) => a.id === res.approval!.id) ? prev : [res.approval!, ...prev]));
+          }
         })
         .catch(() => {
           // ignore invalid/expired token and load normal portal
