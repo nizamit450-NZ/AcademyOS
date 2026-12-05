@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Clock, Lock, ShieldCheck } from 'lucide-react';
-import { Button, Card, FormField, Input } from '../components/ui/Primitives';
+import { Button, Card, FormField, Input, PasswordInput } from '../components/ui/Primitives';
 import { api, ApiError } from '../services/api';
 
 interface InviteVerifyData {
@@ -232,17 +232,15 @@ export function InviteAcceptPage({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <FormField label="Password (min 8 chars)" htmlFor="invite-password" required>
-                  <Input
+                  <PasswordInput
                     id="invite-password"
-                    type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </FormField>
                 <FormField label="Confirm Password" htmlFor="invite-confirm" required>
-                  <Input
+                  <PasswordInput
                     id="invite-confirm"
-                    type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />

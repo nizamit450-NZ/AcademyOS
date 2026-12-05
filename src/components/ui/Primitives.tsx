@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export function Card({
   children,
@@ -223,6 +223,31 @@ export const inputBaseClass =
 
 export function Input({ className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${inputBaseClass} ${className}`} {...props} />;
+}
+
+export function PasswordInput({
+  className = '',
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const [visible, setVisible] = React.useState(false);
+  return (
+    <div className="relative flex items-center">
+      <input
+        type={visible ? 'text' : 'password'}
+        className={`${inputBaseClass} pr-10 ${className}`}
+        {...props}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        title={visible ? 'Hide password' : 'Show password'}
+        className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+      >
+        {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+      </button>
+    </div>
+  );
 }
 
 export function Select({ className = '', children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Lock, ShieldCheck } from 'lucide-react';
-import { Button, Card, FormField, Input } from '../components/ui/Primitives';
+import { Button, Card, FormField, Input, PasswordInput } from '../components/ui/Primitives';
 import { Modal } from '../components/ui/Modal';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../context/AuthContext';
@@ -207,33 +207,16 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
 
             <form onSubmit={handleConfirmReset} className="flex flex-col gap-4">
               <FormField label="New Password" htmlFor="new-pwd" required>
-                {(() => {
-  const [showPwd, setShowPwd] = React.useState(false);
-  return (
-    <div className="flex items-center">
-      <Input
-        id="new-pwd"
-        type={showPwd ? "text" : "password"}
-        value={newPassword}
-        onChange={(e) => setNewPassword(e.target.value)}
-        placeholder="Minimum 8 characters"
-      />
-      <button
-        type="button"
-        onClick={() => setShowPwd(!showPwd)}
-        className="ml-2 text-sm"
-        aria-label="Toggle password visibility"
-      >
-        {showPwd ? "🙈" : "👁️"}
-      </button>
-    </div>
-  );
-})()}
+                <PasswordInput
+                  id="new-pwd"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                />
               </FormField>
               <FormField label="Confirm Password" htmlFor="confirm-pwd" required>
-                <Input
+                <PasswordInput
                   id="confirm-pwd"
-                  type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
@@ -337,9 +320,8 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
             </FormField>
 
             <FormField label="Password" htmlFor="login-password" required>
-              <Input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

@@ -623,68 +623,6 @@ export async function sendAdminNewRegistrationAlertEmail(params: {
   });
 }
 
-export async function sendTenantRegistrationConfirmationEmail(params: {
-  tenantId: string;
-  academyName: string;
-  subdomain: string;
-  toEmail: string;
-  fullName: string;
-  username: string;
-}): Promise<EmailDispatchResult> {
-  const fullSubdomain = `${params.subdomain}.acadex.app`;
-  const subject = `Welcome to ACADEX – Your Academy "${params.academyName}" is Ready`;
-
-  const textBody = [
-    `Hello ${params.fullName},`,
-    '',
-    `Your account for the academy "${params.academyName}" has been successfully set up.`,
-    `You can now access your ACADEX workspace at:`,
-    `${fullSubdomain}`,
-    '',
-    `Login using your username: @${params.username}`,
-    `Visit https://${fullSubdomain}/login to sign in.`,
-    '',
-    'If you have any questions, please contact support.',
-    '',
-    'Developed by The Digital Studio – ACADEX Platform',
-  ].join('\n');
-
-  const htmlBody = `
-    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 28px; color: #0f172a; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
-      <div style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9;">
-        <h2 style="font-size: 20px; color: #13294b; margin: 0; font-weight: 700;">ACADEX</h2>
-        <p style="font-size: 12px; color: #64748b; margin: 2px 0 0;">Institution Management System · The Digital Studio</p>
-      </div>
-      <h3 style="font-size: 18px; color: #0f766e; margin: 0 0 14px;">Welcome aboard!</h3>
-      <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 16px;">
-        Hello ${escapeHtml(params.fullName)},<br/><br/>
-        Your academy "${escapeHtml(params.academyName)}" is now active on ACADEX.
-      </p>
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; margin-bottom: 22px; font-size: 13px;">
-        <div style="color: #475569;"><strong>Academy:</strong> ${escapeHtml(params.academyName)}</div>
-        <div style="margin-top: 6px; color: #475569;"><strong>Username:</strong> @${escapeHtml(params.username)}</div>
-        <div style="margin-top: 6px; color: #475569;"><strong>Subdomain:</strong> ${escapeHtml(fullSubdomain)}</div>
-      </div>
-      <div style="text-align: center; margin: 24px 0;">
-        <a href="https://${escapeHtml(fullSubdomain)}/login" style="display: inline-block; background: #13294b; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 12px 28px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-          Sign in to ACADEX Portal
-        </a>
-      </div>
-      <p style="font-size: 12px; color: #94a3b8; margin-top: 24px; border-top: 1px solid #f1f5f9; padding-top: 14px;">
-        Developed by The Digital Studio · ACADEX Platform
-      </p>
-    </div>
-  `;
-
-  return dispatchEmail({
-    tenantId: params.tenantId,
-    toEmail: params.toEmail,
-    subject,
-    htmlBody,
-    textBody,
-  });
-}
-
 export async function sendTenantApprovalEmail(params: {
   tenantId: string;
   academyName: string;
