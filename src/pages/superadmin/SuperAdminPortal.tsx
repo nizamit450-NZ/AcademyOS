@@ -223,6 +223,7 @@ export function SuperAdminPortal({
   const [restoringBackup, setRestoringBackup] = useState(false);
   const restoreFileInputRef = useRef<HTMLInputElement>(null);
   const hydratedApprovalRef = useRef<ApprovalRow | null>(null);
+  const hydratedApprovalTokenRef = useRef<{ id: string; token: string } | null>(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -290,6 +291,7 @@ export function SuperAdminPortal({
           setSection('approvals');
           if (res?.approval) {
             hydratedApprovalRef.current = res.approval;
+            hydratedApprovalTokenRef.current = { id: res.approval.id, token: approvalToken };
             setApprovals((prev) => (prev.some((a) => a.id === res.approval!.id) ? prev : [res.approval!, ...prev]));
           }
         })
@@ -487,14 +489,25 @@ export function SuperAdminPortal({
         }
       }
 
+      const matchingToken =
+        hydratedApprovalTokenRef.current?.id === confirmDecision.row.id
+          ? hydratedApprovalTokenRef.current.token
+          : undefined;
       const res = await api.post<{ ok: boolean; emailDispatch?: { status: string } }>(
         endpoint,
         {
           notes: decisionNotes,
           reason: decisionNotes || 'Rejected by Super Admin.',
+          ...(matchingToken ? { approvalToken: matchingToken } : {}),
         },
         gmailHeaders
       );
+      if (hydratedApprovalRef.current?.id === confirmDecision.row.id) {
+        hydratedApprovalRef.current = null;
+      }
+      if (hydratedApprovalTokenRef.current?.id === confirmDecision.row.id) {
+        hydratedApprovalTokenRef.current = null;
+      }
       const emailSentMsg =
         res.emailDispatch?.status === 'sent_gmail' || res.emailDispatch?.status === 'sent_smtp'
           ? ' Notification email sent.'

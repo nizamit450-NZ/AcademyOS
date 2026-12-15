@@ -367,13 +367,9 @@ superAdminRouter.get('/super-admin/approvals', (_req, res) => {
   );
 });
 
-superAdminRouter.post('/super-admin/approvals/hydrate', (req, res) => {
-  const token = String(req.body?.token || '').trim();
+function hydrateSubmittedApprovalFromToken(token: string) {
   const payload = verifySignedApprovalToken(token);
-  if (!payload) {
-    res.status(400).json({ error: 'Invalid or tampered approval token.' });
-    return;
-  }
+  if (!payload) return null;
 
   const ts = nowIso();
   db.transaction(() => {
@@ -483,6 +479,18 @@ superAdminRouter.post('/super-admin/approvals/hydrate', (req, res) => {
     }
   })();
 
+  return payload;
+}
+
+superAdminRouter.post('/super-admin/approvals/hydrate', (req, res) => {
+  const token = String(req.body?.token || '').trim();
+  const payload = hydrateSubmittedApprovalFromToken(token);
+  if (!payload) {
+    res.status(400).json({ error: 'Invalid or tampered approval token.' });
+    return;
+  }
+
+  const ts = nowIso();
   res.json({
     ok: true,
     invitationId: payload.iid,
@@ -511,7 +519,13 @@ superAdminRouter.post('/super-admin/approvals/hydrate', (req, res) => {
 superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) => {
   const { id } = req.params;
   const reviewNotes = String(req.body?.notes || '').trim();
+  const approvalToken = String(req.body?.approvalToken || '').trim();
   const ts = nowIso();
+
+  const preCheck = db.prepare('SELECT id FROM tenant_invitations WHERE id = ?').get(id);
+  if (!preCheck && approvalToken) {
+    hydrateSubmittedApprovalFromToken(approvalToken);
+  }
 
   const result = db.transaction(() => {
     const invite = db
@@ -622,7 +636,13 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
 superAdminRouter.post('/super-admin/invitations/:id/reject', async (req, res) => {
   const { id } = req.params;
   const reason = String(req.body?.reason || 'Application rejected by Super Admin.').trim();
+  const approvalToken = String(req.body?.approvalToken || '').trim();
   const ts = nowIso();
+
+  const preCheck = db.prepare('SELECT id FROM tenant_invitations WHERE id = ?').get(id);
+  if (!preCheck && approvalToken) {
+    hydrateSubmittedApprovalFromToken(approvalToken);
+  }
 
   const invite = db
     .prepare(
