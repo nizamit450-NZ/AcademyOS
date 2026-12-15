@@ -40,15 +40,28 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const sessionToken = getAppSessionToken();
-  const res = await fetch(path, {
-    credentials: 'include',
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(sessionToken ? { 'X-Session-Token': sessionToken } : {}),
-      ...(init?.headers || {}),
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 25_000);
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      credentials: 'include',
+      signal: controller.signal,
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(sessionToken ? { 'X-Session-Token': sessionToken } : {}),
+        ...(init?.headers || {}),
+      },
+    });
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError('Request timed out. Please try again.', 504);
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 
   const text = await res.text();
   let json: any = null;

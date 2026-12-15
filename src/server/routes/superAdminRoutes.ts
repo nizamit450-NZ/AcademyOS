@@ -637,26 +637,43 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
     ph: result.passwordHash,
   });
 
-  const emailDispatch = await sendTenantApprovalEmail({
-    tenantId: result.tenantId,
-    academyName: result.academyName,
-    subdomain: result.subdomain,
-    toEmail: result.email,
-    username: result.username,
-    approved: true,
-    notes: reviewNotes,
-    loginUrl: `${getAppBaseUrl(req)}/login?activate=${encodeURIComponent(activationToken)}`,
-    gmailAccessToken: extractGmailBearerToken(req),
-    senderEmail: req.auth!.email,
-  });
-
-  await pushTablesToFirestore([
-    'tenants',
-    'users',
-    'tenant_memberships',
-    'tenant_invitations',
-    'notifications',
-    'email_outbox',
+  const [emailDispatch] = await Promise.all([
+    Promise.race([
+      sendTenantApprovalEmail({
+        tenantId: result.tenantId,
+        academyName: result.academyName,
+        subdomain: result.subdomain,
+        toEmail: result.email,
+        username: result.username,
+        approved: true,
+        notes: reviewNotes,
+        loginUrl: `${getAppBaseUrl(req)}/login?activate=${encodeURIComponent(activationToken)}`,
+        gmailAccessToken: extractGmailBearerToken(req),
+        senderEmail: req.auth!.email,
+      }),
+      new Promise<{ id: string; status: 'queued_local'; providerNote: string }>((resolve) =>
+        setTimeout(
+          () =>
+            resolve({
+              id: uid(),
+              status: 'queued_local',
+              providerNote: 'Email delivery timed out; account was still approved.',
+            }),
+          8_000
+        )
+      ),
+    ]),
+    Promise.race([
+      pushTablesToFirestore([
+        'tenants',
+        'users',
+        'tenant_memberships',
+        'tenant_invitations',
+        'notifications',
+        'email_outbox',
+      ]),
+      new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
+    ]),
   ]);
   res.json({ ok: true, emailDispatch });
 });

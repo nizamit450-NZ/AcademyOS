@@ -85,8 +85,9 @@ function buildTransporter(cfg: ResolvedSmtpConfig) {
     port: cfg.port,
     secure: cfg.port === 465,
     auth: { user: cfg.user, pass: cfg.pass },
-    connectionTimeout: 12_000,
-    greetingTimeout: 12_000,
+    connectionTimeout: 6_000,
+    greetingTimeout: 6_000,
+    socketTimeout: 8_000,
   });
 }
 
