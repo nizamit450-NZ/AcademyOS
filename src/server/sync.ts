@@ -185,14 +185,18 @@ export async function syncFromFirestoreToLocal(targetTenantId?: string): Promise
   const counts: Record<string, number> = {};
 
   try {
-    for (const table of SYNC_COLLECTIONS) {
-      // Query collection: if targetTenantId provided and table is tenant-specific
-      let query: any = firestore.collection(table);
-      if (targetTenantId && !['platform_settings', 'subscription_plans', 'users', 'tenants'].includes(table)) {
-        query = query.where('tenantId', '==', targetTenantId);
-      }
+    const snapshots = await Promise.all(
+      SYNC_COLLECTIONS.map(async (table) => {
+        let query: any = firestore.collection(table);
+        if (targetTenantId && !['platform_settings', 'subscription_plans', 'users', 'tenants'].includes(table)) {
+          query = query.where('tenantId', '==', targetTenantId);
+        }
+        const snapshot = await query.get();
+        return { table, snapshot };
+      })
+    );
 
-      const snapshot = await query.get();
+    for (const { table, snapshot } of snapshots) {
       if (snapshot.empty) {
         counts[table] = 0;
         continue;

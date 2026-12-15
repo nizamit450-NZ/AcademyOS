@@ -36,7 +36,10 @@ async function ensureCloudReady(): Promise<void> {
       }
     })();
   }
-  await cloudBootPromise;
+  await Promise.race([
+    cloudBootPromise,
+    new Promise<void>((resolve) => setTimeout(resolve, 4_000)),
+  ]);
 }
 
 export const app = express();
