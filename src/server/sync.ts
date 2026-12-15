@@ -32,7 +32,11 @@ export const SYNC_COLLECTIONS = [
   'tenant_theme_settings',
   'tenant_settings',
   'tenant_memberships',
+  'tenant_invitations',
   'tenant_subscriptions',
+  'password_reset_tokens',
+  'email_outbox',
+  'sessions',
   'platform_settings',
   'subscription_plans',
 ] as const;
@@ -70,11 +74,6 @@ function mapSqliteToFirestoreDoc(table: string, row: Record<string, any>): Recor
   }
   if (typeof doc.permissions_json === 'string') {
     try { doc.permissions = JSON.parse(doc.permissions_json); } catch {}
-  }
-
-  // Omit raw sensitive server-only tokens if any
-  if (table === 'users') {
-    delete doc.password_hash; // Do not expose password hash in Firestore
   }
 
   return sanitizeForFirestore(doc);
@@ -202,22 +201,23 @@ export async function syncFromFirestoreToLocal(targetTenantId?: string): Promise
       let updatedForTable = 0;
 
       // Upsert each document into SQLite if newer or missing
+      const pkCol = ['tenant_branding', 'tenant_theme_settings', 'tenant_settings'].includes(table) ? 'tenant_id' : 'id';
       sqliteDb.transaction(() => {
         for (const doc of snapshot.docs) {
           const cloudData = doc.data();
           const docId = doc.id;
 
-          const localExisting = sqliteDb.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(docId) as
+          const localExisting = sqliteDb.prepare(`SELECT * FROM ${table} WHERE ${pkCol} = ?`).get(docId) as
             | Record<string, any>
             | undefined;
 
           // Compare updated_at
-          const cloudUpdatedAt = cloudData.updated_at || cloudData.updatedAt || '';
-          const localUpdatedAt = localExisting?.updated_at || localExisting?.updatedAt || '';
+          const cloudUpdatedAt = cloudData.updated_at || cloudData.updatedAt || cloudData.created_at || cloudData.createdAt || '';
+          const localUpdatedAt = localExisting?.updated_at || localExisting?.updatedAt || localExisting?.created_at || localExisting?.createdAt || '';
 
           // If local does not exist or cloud is newer or equal, update local
           if (!localExisting || (cloudUpdatedAt && cloudUpdatedAt >= localUpdatedAt)) {
-            upsertRowIntoSqlite(table, docId, cloudData, localExisting);
+            upsertRowIntoSqlite(table, pkCol, docId, cloudData, localExisting);
             updatedForTable++;
           }
         }
@@ -246,6 +246,7 @@ export async function syncFromFirestoreToLocal(targetTenantId?: string): Promise
  */
 function upsertRowIntoSqlite(
   table: string,
+  pkCol: string,
   docId: string,
   cloudData: Record<string, any>,
   localExisting?: Record<string, any>
@@ -257,7 +258,7 @@ function upsertRowIntoSqlite(
   const fieldsToInsert: Record<string, any> = {};
 
   for (const col of validColNames) {
-    if (col === 'id') {
+    if (col === pkCol) {
       fieldsToInsert[col] = docId;
       continue;
     }
@@ -303,15 +304,39 @@ function upsertRowIntoSqlite(
 
   const cols = Object.keys(fieldsToInsert);
   const placeholders = cols.map(() => '?').join(', ');
-  const updateClauses = cols.filter((c) => c !== 'id').map((c) => `${c} = excluded.${c}`).join(', ');
+  const updateClauses = cols.filter((c) => c !== pkCol).map((c) => `${c} = excluded.${c}`).join(', ');
 
   const sql = `
     INSERT INTO ${table} (${cols.join(', ')})
     VALUES (${placeholders})
-    ON CONFLICT(id) DO UPDATE SET ${updateClauses}
+    ON CONFLICT(${pkCol}) DO UPDATE SET ${updateClauses}
   `;
 
   sqliteDb.prepare(sql).run(...cols.map((c) => fieldsToInsert[c]));
+}
+
+export async function pushTablesToFirestore(tables: SyncCollectionName[]): Promise<void> {
+  const firestore = getFirestore();
+  if (!firestore) return;
+  try {
+    for (const table of tables) {
+      const rows = sqliteDb.prepare(`SELECT * FROM ${table}`).all() as Array<Record<string, any>>;
+      if (rows.length === 0) continue;
+      const chunkSize = 400;
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const batch = firestore.batch();
+        for (const row of rows.slice(i, i + chunkSize)) {
+          const docId = String(row.id || row.tenant_id);
+          if (!docId) continue;
+          batch.set(firestore.collection(table).doc(docId), mapSqliteToFirestoreDoc(table, row), { merge: true });
+        }
+        await batch.commit();
+      }
+    }
+    updateLastSyncTime();
+  } catch (err) {
+    console.warn('[Sync] Background push warning:', err);
+  }
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   sendTenantRegistrationConfirmationEmail,
 } from '../email.ts';
 import { getTenantBundle } from '../serializers.ts';
+import { pushTablesToFirestore } from '../sync.ts';
 
 export const authRouter = express.Router();
 
@@ -217,6 +218,7 @@ authRouter.post('/auth/login', (req, res) => {
     });
 
     res.json({ ok: true, platformRole: 'tenant_user', subdomain: targetMembership.slug, sessionToken });
+    void pushTablesToFirestore(['sessions']);
     return;
   }
 
@@ -411,6 +413,7 @@ authRouter.post('/auth/google', async (req, res) => {
     });
 
     res.json({ ok: true, platformRole: 'tenant_user', subdomain: targetMembership.slug, sessionToken });
+    void pushTablesToFirestore(['sessions']);
     return;
   }
 
@@ -941,6 +944,14 @@ authRouter.post('/invitations/accept', async (req, res) => {
       console.warn('[Email] Admin notification warning:', mailErr);
     }
 
+    await pushTablesToFirestore([
+      'tenants',
+      'users',
+      'tenant_memberships',
+      'tenant_invitations',
+      'notifications',
+      'email_outbox',
+    ]);
     res.json({
       ...result,
       emailDispatch: userDispatch,

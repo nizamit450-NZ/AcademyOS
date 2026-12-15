@@ -9,6 +9,8 @@ import { superAdminRouter } from './routes/superAdminRoutes.ts';
 import { tenantCoreRouter } from './routes/tenantCoreRoutes.ts';
 import { tenantOpsRouter } from './routes/tenantOpsRoutes.ts';
 import { seedDatabase } from './seed.ts';
+import { initFirebase } from './firebase.ts';
+import { syncFromFirestoreToLocal } from './sync.ts';
 
 dotenv.config();
 
@@ -18,6 +20,23 @@ try {
   seedDatabase();
 } catch (initErr) {
   console.warn('[Database] Initialization warning:', initErr);
+}
+
+let cloudBootPromise: Promise<void> | null = null;
+async function ensureCloudReady(): Promise<void> {
+  if (!cloudBootPromise) {
+    cloudBootPromise = (async () => {
+      try {
+        const status = await initFirebase();
+        if (status.connected) {
+          await syncFromFirestoreToLocal();
+        }
+      } catch (err) {
+        console.warn('[Cloud] Startup sync warning:', err);
+      }
+    })();
+  }
+  await cloudBootPromise;
 }
 
 export const app = express();
@@ -52,7 +71,13 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Core API routes
+// Core API routes (ensure cloud DB is synced on cold start when configured)
+app.use('/api', async (req, _res, next) => {
+  if (req.path !== '/health') {
+    await ensureCloudReady();
+  }
+  next();
+});
 app.use('/api', authRouter);
 app.use('/api', superAdminRouter);
 app.use('/api', tenantCoreRouter);

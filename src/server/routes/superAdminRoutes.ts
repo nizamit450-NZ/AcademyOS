@@ -22,6 +22,7 @@ import {
   sendTenantInvitationEmail,
   verifyAndTestSmtp,
 } from '../email.ts';
+import { pushTablesToFirestore } from '../sync.ts';
 
 function extractGmailBearerToken(req: express.Request): string | undefined {
   const auth = String(req.headers.authorization || '').trim();
@@ -630,6 +631,14 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
     senderEmail: req.auth!.email,
   });
 
+  await pushTablesToFirestore([
+    'tenants',
+    'users',
+    'tenant_memberships',
+    'tenant_invitations',
+    'notifications',
+    'email_outbox',
+  ]);
   res.json({ ok: true, emailDispatch });
 });
 
@@ -709,6 +718,14 @@ superAdminRouter.post('/super-admin/invitations/:id/reject', async (req, res) =>
     senderEmail: req.auth!.email,
   });
 
+  await pushTablesToFirestore([
+    'tenants',
+    'users',
+    'tenant_memberships',
+    'tenant_invitations',
+    'notifications',
+    'email_outbox',
+  ]);
   res.json({ ok: true, emailDispatch });
 });
 
