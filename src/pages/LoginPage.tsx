@@ -59,6 +59,16 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const activate = params.get('activate');
+    if (activate) {
+      try {
+        window.sessionStorage.setItem('acadex_activation_token', activate);
+      } catch {
+        // ignore storage errors
+      }
+      window.history.replaceState({}, '', '/login');
+    }
     api
       .get<{ googleLoginEnabled: boolean }>('/api/auth/config')
       .then((cfg) => setGoogleLoginEnabled(Boolean(cfg.googleLoginEnabled)))
@@ -112,10 +122,17 @@ export function LoginPage({ resetToken }: { resetToken?: string | null }) {
     }
     setSubmitting(true);
     try {
+      let activationToken: string | undefined;
+      try {
+        activationToken = window.sessionStorage.getItem('acadex_activation_token') || undefined;
+      } catch {
+        activationToken = undefined;
+      }
       const res = await api.post<{ sessionToken?: string }>('/api/auth/login', {
         identifier: identifier.trim(),
         password,
         subdomain: subdomain.trim(),
+        ...(activationToken ? { activationToken } : {}),
       });
       if (res.sessionToken) {
         setAppSessionToken(res.sessionToken);

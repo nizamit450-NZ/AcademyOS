@@ -99,13 +99,13 @@ export interface SignedApprovalPayload {
   exp: string;
 }
 
-function signTokenPayload(prefix: string, payload: object): string {
+export function signTokenPayload(prefix: string, payload: object): string {
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = crypto.createHmac('sha256', getInviteSigningSecret()).update(encoded).digest('base64url');
   return `${prefix}.${encoded}.${sig}`;
 }
 
-function verifyTokenPayload<T>(prefix: string, token: string): T | null {
+export function verifyTokenPayload<T>(prefix: string, token: string): T | null {
   if (!token.startsWith(`${prefix}.`)) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
@@ -143,6 +143,29 @@ export function createSignedApprovalToken(payload: SignedApprovalPayload): strin
 export function verifySignedApprovalToken(token: string): SignedApprovalPayload | null {
   const parsed = verifyTokenPayload<SignedApprovalPayload>('apr1', token);
   if (!parsed?.iid || !parsed?.tid || !parsed?.uid || !parsed?.an || !parsed?.sd || !parsed?.em || !parsed?.fn || !parsed?.un || !parsed?.ph) {
+    return null;
+  }
+  return parsed;
+}
+
+export interface SignedActivationPayload {
+  tid: string;
+  uid: string;
+  an: string;
+  sd: string;
+  em: string;
+  fn: string;
+  un: string;
+  ph: string;
+}
+
+export function createSignedActivationToken(payload: SignedActivationPayload): string {
+  return signTokenPayload('act1', payload);
+}
+
+export function verifySignedActivationToken(token: string): SignedActivationPayload | null {
+  const parsed = verifyTokenPayload<SignedActivationPayload>('act1', token);
+  if (!parsed?.tid || !parsed?.uid || !parsed?.an || !parsed?.sd || !parsed?.em || !parsed?.un || !parsed?.ph) {
     return null;
   }
   return parsed;

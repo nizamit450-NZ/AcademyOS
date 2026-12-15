@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { DEFAULT_PERMISSIONS_BY_ROLE, logAudit, requireSuperAdmin } from '../auth.ts';
 import {
   createDatabaseSnapshot,
+  createSignedActivationToken,
   createSignedInviteToken,
   db,
   generateSecureToken,
@@ -603,13 +604,20 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
       },
     });
 
+    const activatedUser = db
+      .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)')
+      .get(invite.invited_email) as { id: string } | undefined;
+
     return {
       ok: true,
       tenantId: invite.tenant_id,
+      userId: activatedUser?.id || uid(),
       academyName: invite.academy_name,
       subdomain: invite.subdomain,
       email: invite.invited_email,
       username: invite.submitted_username,
+      fullName: invite.submitted_full_name || invite.academy_name + ' Admin',
+      passwordHash: invite.submitted_password_hash,
     };
   })();
 
@@ -617,6 +625,17 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
     res.status(result.code ?? 400).json({ error: result.error });
     return;
   }
+
+  const activationToken = createSignedActivationToken({
+    tid: result.tenantId,
+    uid: result.userId,
+    an: result.academyName,
+    sd: result.subdomain,
+    em: result.email,
+    fn: result.fullName,
+    un: result.username,
+    ph: result.passwordHash,
+  });
 
   const emailDispatch = await sendTenantApprovalEmail({
     tenantId: result.tenantId,
@@ -626,7 +645,7 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
     username: result.username,
     approved: true,
     notes: reviewNotes,
-    loginUrl: `${getAppBaseUrl(req)}/login`,
+    loginUrl: `${getAppBaseUrl(req)}/login?activate=${encodeURIComponent(activationToken)}`,
     gmailAccessToken: extractGmailBearerToken(req),
     senderEmail: req.auth!.email,
   });

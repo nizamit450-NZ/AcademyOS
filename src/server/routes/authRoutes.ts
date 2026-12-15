@@ -9,6 +9,7 @@ import {
   nowIso,
   uid,
   verifyPassword,
+  verifySignedActivationToken,
   verifySignedInviteToken,
 } from '../db.ts';
 import {
@@ -92,13 +93,14 @@ authRouter.post('/auth/login', (req, res) => {
   const identifier = String(req.body?.identifier || '').trim();
   const password = String(req.body?.password || '');
   const subdomain = String(req.body?.subdomain || '').trim().toLowerCase();
+  const activationToken = String(req.body?.activationToken || '').trim();
 
   if (!identifier || !password) {
     res.status(400).json({ error: 'Email or username and password are required.' });
     return;
   }
 
-  const user = db
+  let user = db
     .prepare(
       `SELECT id, email, username, password_hash, full_name, platform_role, is_active
        FROM users
@@ -115,6 +117,73 @@ authRouter.post('/auth/login', (req, res) => {
         is_active: number;
       }
     | undefined;
+
+  if ((!user || user.is_active !== 1 || !user.password_hash) && activationToken) {
+    const act = verifySignedActivationToken(activationToken);
+    if (act && (act.em.toLowerCase() === identifier.toLowerCase() || act.un.toLowerCase() === identifier.toLowerCase())) {
+      const ts = nowIso();
+      db.transaction(() => {
+        const shortName = act.an.slice(0, 12).trim() || act.sd;
+        db.prepare(
+          `INSERT OR IGNORE INTO tenants (id, name, short_name, slug, email, currency, timezone, date_format, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'USD', 'UTC', 'YYYY-MM-DD', 'active', ?, ?)`
+        ).run(act.tid, act.an, shortName, act.sd, act.em, ts, ts);
+        db.prepare(`UPDATE tenants SET status = 'active', updated_at = ? WHERE id = ?`).run(ts, act.tid);
+
+        const defaultPlan = db.prepare('SELECT id FROM subscription_plans LIMIT 1').get() as { id: string } | undefined;
+        if (defaultPlan?.id) {
+          const subExpiresAt = new Date(Date.now() + 365 * 86400_000).toISOString().slice(0, 10);
+          db.prepare(
+            `INSERT OR IGNORE INTO tenant_subscriptions (id, tenant_id, plan_id, status, started_at, expires_at, updated_at)
+             VALUES (?, ?, ?, 'trial', ?, ?, ?)`
+          ).run(uid(), act.tid, defaultPlan.id, ts.slice(0, 10), subExpiresAt, ts);
+        }
+
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_branding (tenant_id, display_name, logo_fit, login_tagline, updated_at)
+           VALUES (?, ?, 'contain', 'Academy Management Portal', ?)`
+        ).run(act.tid, act.an, ts);
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_theme_settings (tenant_id, preset, primary_color, accent_color, secondary_color, neutral_bg, sidebar_style, color_mode, table_density, default_dashboard_view, updated_at)
+           VALUES (?, 'ocean-blue', '#1D4ED8', '#0284C7', '#334155', '#F8FAFC', 'light', 'light', 'comfortable', 'overview', ?)`
+        ).run(act.tid, ts);
+        db.prepare(`INSERT OR IGNORE INTO tenant_settings (tenant_id, updated_at) VALUES (?, ?)`).run(act.tid, ts);
+
+        const existingByEmail = db
+          .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?)')
+          .get(act.em) as { id: string } | undefined;
+        const resolvedUid = existingByEmail?.id || act.uid;
+        if (!existingByEmail) {
+          db.prepare(
+            `INSERT OR IGNORE INTO users (id, email, username, password_hash, full_name, platform_role, is_active, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, 'tenant_user', 1, ?, ?)`
+          ).run(resolvedUid, act.em, act.un, act.ph, act.fn, ts, ts);
+        } else {
+          db.prepare(
+            `UPDATE users SET username = ?, password_hash = ?, full_name = ?, is_active = 1, updated_at = ? WHERE id = ?`
+          ).run(act.un, act.ph, act.fn, ts, resolvedUid);
+        }
+
+        db.prepare(
+          `INSERT OR IGNORE INTO tenant_memberships (id, tenant_id, user_id, role, permissions_json, status, created_at, updated_at)
+           VALUES (?, ?, ?, 'owner', ?, 'active', ?, ?)`
+        ).run(uid(), act.tid, resolvedUid, JSON.stringify(DEFAULT_PERMISSIONS_BY_ROLE.owner), ts, ts);
+        db.prepare(`UPDATE tenant_memberships SET status = 'active', updated_at = ? WHERE tenant_id = ? AND user_id = ?`).run(
+          ts,
+          act.tid,
+          resolvedUid
+        );
+      })();
+
+      user = db
+        .prepare(
+          `SELECT id, email, username, password_hash, full_name, platform_role, is_active
+           FROM users
+           WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?)`
+        )
+        .get(identifier, identifier) as typeof user;
+    }
+  }
 
   if (!user) {
     const pendingInvite = db

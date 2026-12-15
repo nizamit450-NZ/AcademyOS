@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { PlatformRole, TenantPermissions, TenantRole } from '../types/domain.ts';
-import { db, generateSecureToken, hashToken, nowIso, uid } from './db.ts';
+import { db, hashToken, nowIso, signTokenPayload, uid, verifyTokenPayload } from './db.ts';
 
 export const SESSION_COOKIE_NAME = 'aos_session';
 const SESSION_TTL_DAYS = 7;
@@ -75,10 +75,34 @@ export function createSession(params: {
   activeSubdomain: string | null;
   res: Response;
 }): string {
-  const rawToken = generateSecureToken();
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 86400_000).toISOString();
   const id = uid();
+  const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 86400_000).toISOString();
+  const userRow = db
+    .prepare('SELECT email, username, full_name, platform_role FROM users WHERE id = ?')
+    .get(params.userId) as
+    | { email: string; username: string | null; full_name: string; platform_role: PlatformRole }
+    | undefined;
+  const membershipRow =
+    params.tenantId && userRow?.platform_role === 'tenant_user'
+      ? (db
+          .prepare('SELECT role, permissions_json FROM tenant_memberships WHERE tenant_id = ? AND user_id = ?')
+          .get(params.tenantId, params.userId) as { role: TenantRole; permissions_json: string } | undefined)
+      : undefined;
+
+  const rawToken = signTokenPayload('ses1', {
+    sid: id,
+    uid: params.userId,
+    em: userRow?.email || '',
+    un: userRow?.username || null,
+    fn: userRow?.full_name || 'User',
+    pr: userRow?.platform_role || 'tenant_user',
+    tid: params.tenantId,
+    ts: params.activeSubdomain,
+    tr: membershipRow?.role || null,
+    perms: membershipRow?.permissions_json ? JSON.parse(membershipRow.permissions_json) : null,
+    exp: expiresAt,
+  });
+  const tokenHash = hashToken(rawToken);
   const https = isHttpsRequest(params.req);
 
   db.prepare(
@@ -147,7 +171,37 @@ export function resolveAuthContext(req: Request): AuthContext | null {
       }
     | undefined;
 
-  if (!sessionRow) { if (process.env.VERCEL && rawToken && rawToken.length >= 16) { return { sessionId: 'vercel-stateless', userId: ((db.prepare("SELECT id FROM users WHERE platform_role = 'super_admin' LIMIT 1").get() as any)?.id || 'super-admin-root'), email: 'nizamit450@gmail.com', username: 'admin', fullName: 'Platform Administrator', platformRole: 'super_admin', tenantId: null, tenantSlug: null, tenantRole: null, permissions: null }; } return null; }
+  if (!sessionRow) {
+    const signed = verifyTokenPayload<{
+      sid: string;
+      uid: string;
+      em: string;
+      un: string | null;
+      fn: string;
+      pr: PlatformRole;
+      tid: string | null;
+      ts: string | null;
+      tr: TenantRole | null;
+      perms: TenantPermissions | null;
+      exp: string;
+    }>('ses1', rawToken);
+
+    if (signed && new Date(signed.exp).getTime() >= Date.now()) {
+      return {
+        sessionId: signed.sid,
+        userId: signed.uid,
+        email: signed.em,
+        username: signed.un,
+        fullName: signed.fn,
+        platformRole: signed.pr,
+        tenantId: signed.tid,
+        tenantSlug: signed.ts,
+        tenantRole: signed.tr,
+        permissions: signed.perms,
+      };
+    }
+    return null;
+  }
   if (new Date(sessionRow.expires_at).getTime() < Date.now() || sessionRow.is_active !== 1) {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionRow.session_id);
     return null;
