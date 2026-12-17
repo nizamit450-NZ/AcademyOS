@@ -38,7 +38,7 @@ async function ensureCloudReady(): Promise<void> {
   }
   await Promise.race([
     cloudBootPromise,
-    new Promise<void>((resolve) => setTimeout(resolve, 4_000)),
+    new Promise<void>((resolve) => setTimeout(resolve, 2_500)),
   ]);
 }
 

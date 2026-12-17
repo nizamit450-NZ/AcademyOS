@@ -659,7 +659,7 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
               status: 'queued_local',
               providerNote: 'Email delivery timed out; account was still approved.',
             }),
-          8_000
+          4_500
         )
       ),
     ]),
@@ -672,7 +672,7 @@ superAdminRouter.post('/super-admin/invitations/:id/approve', async (req, res) =
         'notifications',
         'email_outbox',
       ]),
-      new Promise<void>((resolve) => setTimeout(resolve, 3_000)),
+      new Promise<void>((resolve) => setTimeout(resolve, 2_000)),
     ]),
   ]);
   res.json({ ok: true, emailDispatch });

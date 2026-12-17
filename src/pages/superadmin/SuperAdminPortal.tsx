@@ -520,9 +520,14 @@ export function SuperAdminPortal({
             : `Setup request for ${confirmDecision.row.academyName} was rejected.`) + emailSentMsg,
         variant: confirmDecision.action === 'approve' ? 'success' : 'info',
       });
+      const decidedId = confirmDecision.row.id;
+      const nextStatus = confirmDecision.action === 'approve' ? 'approved' : 'rejected';
+      setApprovals((prev) =>
+        prev.map((a) => (a.id === decidedId ? { ...a, status: nextStatus } : a))
+      );
       setConfirmDecision(null);
       setDecisionNotes('');
-      await loadAll();
+      void loadAll();
     } catch (err) {
       pushToast({
         title: 'Action failed',
