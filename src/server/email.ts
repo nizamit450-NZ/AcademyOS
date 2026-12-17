@@ -85,9 +85,9 @@ function buildTransporter(cfg: ResolvedSmtpConfig) {
     port: cfg.port,
     secure: cfg.port === 465,
     auth: { user: cfg.user, pass: cfg.pass },
-    connectionTimeout: 6_000,
-    greetingTimeout: 6_000,
-    socketTimeout: 8_000,
+    connectionTimeout: 4_000,
+    greetingTimeout: 4_000,
+    socketTimeout: 5_000,
   });
 }
 
@@ -346,20 +346,31 @@ export async function dispatchEmail(params: {
     'SMTP is not configured yet. You can send directly via your connected Gmail account or configure SMTP in Platform Settings.';
 
   if (cfg.configured) {
+    const transporter = buildTransporter(cfg);
     try {
-      const transporter = buildTransporter(cfg);
-      await transporter.sendMail({
-        from: `"ACADEX.edu" <${cfg.from}>`,
-        to: params.toEmail,
-        subject: params.subject,
-        text: params.textBody,
-        html: params.htmlBody,
-      });
+      await Promise.race([
+        transporter.sendMail({
+          from: `"ACADEX.edu" <${cfg.from}>`,
+          to: params.toEmail,
+          subject: params.subject,
+          text: params.textBody,
+          html: params.htmlBody,
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('SMTP send timed out')), 4_500)
+        ),
+      ]);
       status = 'sent_smtp';
       providerNote = `Delivered via SMTP (${cfg.host}:${cfg.port})`;
     } catch (err) {
       status = 'queued_local';
       providerNote = `SMTP delivery failed (${err instanceof Error ? err.message : 'unknown error'}); saved in Outbox.`;
+    } finally {
+      try {
+        transporter.close();
+      } catch {
+        // ignore close errors
+      }
     }
   } else if (params.gmailAccessToken) {
     const gmailOutcome = await sendEmailViaGmailApi({
